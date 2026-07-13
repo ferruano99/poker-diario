@@ -49,7 +49,7 @@ admin seed → cambiar el plan de un usuario de prueba.
 ```
 
 ## Slice 3 — Warmup de punta a punta
-- [ ] Completado
+- [x] Completado
 
 ```
 Lee @spec.md (§4: habit_templates, sessions, session_habits; §5, §6)
