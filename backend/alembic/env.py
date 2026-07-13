@@ -5,6 +5,9 @@ from sqlalchemy import engine_from_config, pool
 from alembic import context
 from app.core.config import get_settings
 
+# Importar todos los modelos puebla Base.metadata para el autogenerate.
+from app.models import Base  # noqa: E402
+
 config = context.config
 
 if config.config_file_name is not None:
@@ -13,10 +16,7 @@ if config.config_file_name is not None:
 # La URL viene de la configuración de la app (variables de entorno), no del .ini.
 config.set_main_option("sqlalchemy.url", get_settings().database_url)
 
-# Los modelos aún no existen (Slice 1). Cuando existan:
-#   from app.models.base import Base
-#   target_metadata = Base.metadata
-target_metadata = None
+target_metadata = Base.metadata
 
 
 def run_migrations_offline() -> None:
