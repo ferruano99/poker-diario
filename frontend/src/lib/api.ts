@@ -27,6 +27,27 @@ export interface PaginatedUsers {
 
 export type UserPatch = Partial<Pick<UserOut, 'plan' | 'role' | 'activo'>>
 
+// ── Rutina (warmup) ──
+export type HabitTipo = 'mental' | 'estudio'
+export type SessionHabitTipo = HabitTipo | 'cool_extra'
+
+export interface Habit {
+  id: number
+  tipo: SessionHabitTipo
+  texto: string
+  done: boolean
+  orden: number
+}
+
+export interface SessionOut {
+  id: number
+  fecha: string
+  indice: number
+  saved: boolean
+  cool_saved: boolean
+  habits: Habit[]
+}
+
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api/v1'
 
 const ACCESS_KEY = 'poker_access_token'
@@ -103,6 +124,38 @@ export const api = {
     return request<UserOut>(`/admin/users/${id}`, {
       method: 'PATCH',
       body: JSON.stringify(patch),
+    })
+  },
+  getDaySessions(fecha: string): Promise<SessionOut[]> {
+    return request<SessionOut[]>(`/days/${fecha}/sessions`)
+  },
+  createSession(fecha: string): Promise<SessionOut> {
+    return request<SessionOut>(`/days/${fecha}/sessions`, { method: 'POST' })
+  },
+  saveSession(id: number): Promise<SessionOut> {
+    return request<SessionOut>(`/sessions/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ saved: true }),
+    })
+  },
+  deleteSession(id: number): Promise<void> {
+    return request<void>(`/sessions/${id}`, { method: 'DELETE' })
+  },
+  addHabit(sessionId: number, tipo: HabitTipo, texto: string): Promise<Habit> {
+    return request<Habit>(`/sessions/${sessionId}/habits`, {
+      method: 'POST',
+      body: JSON.stringify({ tipo, texto }),
+    })
+  },
+  toggleHabit(sessionId: number, habitId: number, done: boolean): Promise<Habit> {
+    return request<Habit>(`/sessions/${sessionId}/habits/${habitId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ done }),
+    })
+  },
+  deleteHabit(sessionId: number, habitId: number): Promise<void> {
+    return request<void>(`/sessions/${sessionId}/habits/${habitId}`, {
+      method: 'DELETE',
     })
   },
 }

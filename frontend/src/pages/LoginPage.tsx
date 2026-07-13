@@ -18,7 +18,7 @@ export default function LoginPage() {
     setSubmitting(true)
     try {
       await login(email, password)
-      navigate('/admin', { replace: true })
+      navigate('/warmup', { replace: true })
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Error de conexión con el servidor')
     } finally {
