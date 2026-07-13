@@ -23,7 +23,7 @@ de trabajo de la sección "Reglas" de este roadmap.
 ```
 
 ## Slice 1 — Auth + planes + roles
-- [ ] Completado
+- [x] Completado
 
 ```
 Lee @spec.md (§3, §4: users y auth_identities) y @CLAUDE.md.
