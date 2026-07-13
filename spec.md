@@ -1,0 +1,115 @@
+# SPEC — Poker Diario (v2)
+
+## 1. Visión
+
+Migrar la app "Poker Diario Rutina" (actualmente un único HTML con vanilla JS y localStorage) a una aplicación web multiusuario con backend, base de datos y frontend moderno, unificada en un monorepo de GitHub. Añadir un módulo nuevo: **Apuntes de póker**, con importación y exportación en ambas direcciones tanto de documentos Word como de Trello.
+
+## 2. Stack
+
+- **Backend:** Python 3.12, FastAPI, SQLAlchemy 2.0, Alembic, PostgreSQL 16, Pydantic v2. Gestión de dependencias con `uv`.
+- **Frontend:** React 18 + Vite + TypeScript. Estado de servidor con TanStack Query. El diseño visual replica el de `legacy/index.html` (referencia canónica de UX).
+- **Auth:** JWT (access + refresh) con contraseñas hasheadas (argon2/bcrypt). Registro + login.
+- **Infra local:** docker-compose con 3 servicios (db, backend, frontend). Configuración 100% por variables de entorno (12-factor) para que el despliegue futuro en una plataforma (Railway/Render/Fly) sea trivial.
+- **CI:** GitHub Actions — pytest + mypy + ruff en backend; tsc + build en frontend.
+
+## 3. Multiusuario, planes y roles
+
+Todos los datos cuelgan de `user_id`. Ningún endpoint devuelve datos de otro usuario. Los tests deben incluir al menos un test de aislamiento (el usuario B no ve datos del usuario A).
+
+**Dos ejes independientes en `users`:**
+
+- `plan` (enum: `free` | `basic` | `full`, default `free`): controla acceso a funcionalidades del producto.
+- `role` (enum: `user` | `admin`, default `user`): controla acceso a operaciones de administración. Un admin puede tener cualquier plan.
+
+**Entitlements (gating de features):** el código nunca comprueba el plan directamente; comprueba capacidades. Un único mapa en `backend/app/core/entitlements.py`:
+
+```python
+PLAN_FEATURES = {
+    "free":  {"rutina", "apuntes_basico"},          # límite: 20 apuntes
+    "basic": {"rutina", "apuntes", "export_file"},
+    "full":  {"rutina", "apuntes", "export_file", "export_trello", "import_docx"},
+}
+```
+
+Dependency de FastAPI `require_feature("import_docx")` aplicada a los endpoints correspondientes desde el día 1, y dependency `require_admin` para las rutas de administración. Los límites cuantitativos (nº máx. de apuntes en free) se validan en el servicio, no en el frontend. El reparto de features entre planes de arriba es provisional y debe ser trivial de cambiar (solo ese archivo).
+
+**Rutas de admin (MVP mínimo):** GET /admin/users (listado paginado), PATCH /admin/users/{id} (cambiar plan/role, desactivar cuenta). Protegidas con `require_admin` y testeadas (un `user` recibe 403). Frontend: vista Admin visible solo para admins. El primer admin se crea por seed/variable de entorno, no por registro público.
+
+**Costura SSO (futuro):** `password_hash` es nullable; tabla `auth_identities` (id, user_id, provider `password|google|github`, provider_user_id, único por provider+provider_user_id). El login por contraseña es hoy el único provider, pero añadir OAuth (Authlib) no tocará el resto del sistema.
+
+**Costura pagos (futuro):** Stripe mutará el campo `plan` vía webhooks de suscripción. Fuera del MVP; el diseño de entitlements ya lo deja preparado. Hasta entonces, el plan se cambia desde las rutas de admin.
+
+## 4. Modelo de datos
+
+Derivado del `defaultDB()` de la app actual:
+
+- **users**: id, email (único), password_hash (nullable), plan (`free|basic|full`), role (`user|admin`), activo (bool), created_at, settings JSONB (dark_mode, etc.)
+- **auth_identities**: id, user_id, provider (`password|google|github`), provider_user_id (único por provider+provider_user_id)
+- **habit_templates**: id, user_id, tipo (`mental` | `estudio`), texto, orden, activo. Plantilla que se copia a cada sesión nueva.
+- **sessions**: id, user_id, fecha (date), indice (int, varias sesiones por día), saved (bool), cool_saved (bool). Única por (user_id, fecha, indice).
+- **session_habits**: id, session_id, tipo (`mental` | `estudio` | `cool_extra`), texto, done (bool), orden.
+- **cooldowns** (1:1 con session): session_id, rating (1-5), energy (1-5), bien (text), error (text), manana (text).
+- **month_goals**: id, user_id, mes (`YYYY-MM`), datos JSONB (volumen, estudio, topics, rutina, revisión mensual — misma forma que el objeto `mes` actual).
+- **direction_items**: id, user_id, texto, orden, done; más un campo `porque` (text) a nivel de usuario (tabla `user_direction` o columna en users.settings).
+- **mejoras**: id, user_id, texto, fecha, archived (bool), from_cooldown (bool), source_key (nullable).
+- **streaks**: guardado en users.settings (streak, last_streak) o tabla propia si crece.
+- **notes** (módulo Apuntes): id, user_id, titulo, contenido_md (markdown), created_at, updated_at, source (`manual` | `docx_import` | `trello_import`), external_ref (nullable; id de tarjeta de Trello para idempotencia)
+- **note_tags**: note_id, tag (texto normalizado). Filtrado por tag en el listado.
+
+## 5. API (prefijo /api/v1)
+
+- **Auth:** POST /auth/register, POST /auth/login, POST /auth/refresh
+- **Templates:** GET/PUT /templates
+- **Sesiones:** GET /days/{fecha}/sessions, POST /days/{fecha}/sessions, PATCH /sessions/{id}, DELETE /sessions/{id}; PATCH /sessions/{id}/habits/{hid}; PUT /sessions/{id}/cooldown
+- **Mes:** GET/PUT /months/{YYYY-MM}
+- **Dirección:** GET/PUT /direction
+- **Mejoras:** GET /mejoras, POST /mejoras, PATCH /mejoras/{id} (archivar), DELETE
+- **Historial:** GET /history?from=&to= (agregado para la vista historial)
+- **Apuntes:** CRUD /notes; GET /notes?tag=&q= (búsqueda simple por título/contenido)
+- **Import:** POST /notes/import/docx (multipart), POST /notes/import/trello/api (board_id), POST /notes/import/trello/file (JSON de export de Trello); todos devuelven previsualización + confirmación en segundo paso
+- **Export:** POST /notes/export/trello (API real), GET /notes/export/file?format=csv|json, GET /notes/{id}/export/docx, GET /notes/export/docx?tag=&ids=
+- **Admin:** GET /admin/users, PATCH /admin/users/{id} (solo role=admin)
+- **Migración legacy:** POST /import/legacy — acepta el JSON del localStorage actual y lo vuelca al usuario autenticado (idempotente: re-importar no duplica)
+- GET /health
+
+## 6. Frontend — vistas
+
+Las mismas siete de la app actual, más Apuntes: Dashboard, Warmup, Cooldown, Objetivos del mes, Mi dirección, Historial, Apuntes, Configuración. Layout responsive idéntico al legacy: tabs superiores en móvil, sidebar en escritorio (breakpoint 900px). Modo oscuro persistido en settings del usuario.
+
+## 7. Word (.docx) — importación y exportación
+
+**Importación** (backend con `python-docx`):
+- Reglas de conversión: Heading 1 → si hay varios H1, cada H1 abre un apunte nuevo (título = texto del H1); si solo hay uno, es el título del documento. H2/H3 → `##`/`###` en markdown. Negritas/cursivas/listas → markdown equivalente. Tablas → tablas markdown. Imágenes: fuera del MVP (se ignoran con aviso).
+- La respuesta del endpoint devuelve una **previsualización** (lista de apuntes propuestos) y el usuario confirma antes de persistir.
+- Límite: 10 MB por archivo. Validar mimetype real, no solo la extensión.
+
+**Exportación** (backend con `python-docx`, transformación inversa):
+- GET /notes/{id}/export/docx → un .docx del apunte (título como Heading 1, markdown convertido a estilos de Word).
+- GET /notes/export/docx?tag=&ids= → un único .docx compilado con los apuntes seleccionados o filtrados por tag, cada uno bajo su Heading 1, con tabla de contenidos.
+- Propiedad de ida y vuelta: exportar un apunte a .docx y reimportarlo debe producir el mismo contenido (test automatizado de round-trip).
+
+## 8. Trello — importación y exportación (ambas vías cada una)
+
+**Exportación:**
+- **Vía API:** el usuario guarda su API key + token de Trello en Configuración (cifrados en BD). Exportar = crear (o reutilizar) un board "Apuntes de Póker", una lista por tag, una tarjeta por apunte (nombre = título, descripción = contenido markdown). Manejar rate limits de la API de Trello con reintentos.
+- **Vía archivo:** descarga CSV (columnas: título, tags, contenido) y JSON con la estructura completa.
+
+**Importación:**
+- **Vía API:** el usuario elige uno de sus boards; cada tarjeta se convierte en un apunte (título = nombre de la tarjeta, contenido = descripción, tag = nombre de la lista). Previsualización + confirmación antes de persistir, igual que el import de Word.
+- **Vía archivo:** subida del JSON de export nativo de Trello (menú del board → imprimir y exportar → JSON); mismo mapeo tarjeta→apunte, lista→tag.
+- Idempotencia: reimportar el mismo board no duplica apuntes (se identifica por id de tarjeta de Trello, guardado en `notes.external_ref`).
+
+## 9. Fuera del MVP (explícitamente)
+
+Imágenes en apuntes, colaboración/compartir entre usuarios, app móvil nativa, importación desde PT4/HM3, sincronización bidireccional con Trello, recuperación de contraseña por email (se añade al desplegar).
+
+## 10. Criterios de verificación (lo que significa "hecho")
+
+- `docker compose up` levanta db + backend + frontend; GET /health → 200.
+- `pytest` en backend en verde, incluyendo: tests de aislamiento multiusuario, tests de entitlements (usuario `free` recibe 403 en un endpoint `full`; cambiar el plan desbloquea), tests de admin (un `user` recibe 403 en /admin/*), test del parser docx con un fixture real en `tests/fixtures/ejemplo.docx`, test de idempotencia del import legacy.
+- `npm run build` del frontend sin errores de tipos.
+- Flujo manual completo: registro → login → crear sesión de hoy → completar warmup → guardar cooldown → verlo en historial.
+
+## 11. Migración de mis datos actuales
+
+Script/endpoint que toma el export JSON del localStorage de la app legacy (estructura `defaultDB`: template, dias, mes, dirs, mejoras, streak) y lo mapea al esquema nuevo. El HTML legacy se conserva en `legacy/index.html` como referencia de UI y de lógica.

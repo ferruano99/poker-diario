@@ -1,4 +1,11 @@
 <!DOCTYPE html>
+<script type="application/json" id="cowork-artifact-meta">
+{
+  "name": "Poker Diario Rutina",
+  "schemaVersion": 1,
+  "description": "Rutina diaria de poker: Warmup (Mental + Estudio), Cooldown (checklist + reflexión), Objetivos del mes (volumen, estudio, topics, rutina, revisión mensual), Mi dirección (largo plazo sin fecha fija)."
+}
+</script>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -368,6 +375,27 @@ header p  { font-size: 11px; color: #8b95c8; margin-top: 2px; }
   font-weight: 600; letter-spacing: 0.2px; transition: all 0.15s;
 }
 .cal-add-btn:hover { border-color: #6366f1; color: #6366f1; background: #f5f3ff; }
+
+/* ── Día de descanso ── */
+.cal-day-card.rest { border-color: #fed7aa; }
+.cal-day-card.rest .cal-day-head { background: #fff7ed; border-bottom-color: #fed7aa; }
+.cal-day-card.rest .cal-day-num  { color: #c2410c; }
+.cal-day-card.rest .cal-day-name { color: #c2410c; }
+.cal-day-card.rest .cal-day-body { opacity: 0.4; pointer-events: none; }
+.cal-rest-badge {
+  display: flex; align-items: center; justify-content: center;
+  gap: 5px; font-size: 12px; font-weight: 600; color: #ea580c;
+  padding: 10px 0 4px;
+}
+.cal-rest-toggle {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 10px; font-weight: 700; color: #9ca3af;
+  cursor: pointer; user-select: none; margin-left: auto;
+  text-transform: uppercase; letter-spacing: 0.3px;
+}
+.cal-rest-toggle input { accent-color: #ea580c; width: 13px; height: 13px; cursor: pointer; flex-shrink: 0; }
+.cal-day-card.rest .cal-rest-toggle { color: #ea580c; }
+
 @media (max-width: 600px) {
   .cal-grid { grid-template-columns: 1fr; }
 }
@@ -597,6 +625,15 @@ body.dark .cal-block.done { background: #0d2a1a; border-color: #1a4a2a; color: #
 body.dark .cal-add-btn { border-color: #2d3350; color: #818cf8; }
 body.dark .cal-add-btn:hover { border-color: #6366f1; background: #1e2250; color: #a5b4fc; }
 
+/* Descanso day (dark) */
+body.dark .cal-day-card.rest { border-color: #7c2d12; }
+body.dark .cal-day-card.rest .cal-day-head { background: #2d1a0a; border-bottom-color: #7c2d12; }
+body.dark .cal-day-card.rest .cal-day-num  { color: #fb923c; }
+body.dark .cal-day-card.rest .cal-day-name { color: #fb923c; }
+body.dark .cal-rest-badge { color: #fb923c; }
+body.dark .cal-rest-toggle { color: #6b7280; }
+body.dark .cal-day-card.rest .cal-rest-toggle { color: #fb923c; }
+
 /* Modal */
 body.dark .modal-ov { background: rgba(0,0,0,0.75); }
 body.dark .modal { background: #1a1d2e; }
@@ -618,6 +655,13 @@ body.dark .file-inp {
   background: #131626 !important; border-color: #2a2e4a !important;
   color: #e2e8f0 !important; color-scheme: dark;
 }
+/* ── Frases motivadoras ── */
+.frase-banner { background:linear-gradient(135deg,#eff0ff,#f0fdf4);border:1px solid #e0e7ff;border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:12px;margin-bottom:14px; }
+.frase-banner .fb-text { flex:1;font-size:13px;font-style:italic;color:#374151;line-height:1.5;font-weight:500; }
+body.dark .frase-banner { background:linear-gradient(135deg,#1e1b4b,#052e16);border-color:#3730a3; }
+body.dark .frase-banner .fb-text { color:#d1d5db; }
+.frase-list-item { display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid #f9fafb;font-size:12px; }
+body.dark .frase-list-item { border-bottom-color:#1f2937; }
 </style>
 </head>
 <body>
@@ -691,6 +735,8 @@ body.dark .file-inp {
   </div>
 
   <div id="dash-month-alert"></div>
+
+  <div id="dash-frase-banner"></div>
 
   <div class="two-col">
     <div class="card">
@@ -788,6 +834,15 @@ body.dark .file-inp {
   <div class="btn-row">
     <button class="btn btn-p" onclick="saveWarm()">💾 Guardar warmup</button>
   </div>
+
+  <div class="card" style="margin-top:14px;">
+    <div class="card-head">
+      <div class="card-head-icon">💬</div>
+      <h2>Frases motivadoras</h2>
+      <span id="frases-count" style="font-size:11px;color:#9ca3af;font-weight:500;margin-left:auto;"></span>
+    </div>
+    <div class="card-body" id="frases-body"></div>
+  </div>
 </div>
 
 <!-- ════════════════════ COOLDOWN ════════════════════ -->
@@ -881,6 +936,10 @@ body.dark .file-inp {
         <div class="num-field">
           <label>Horas de estudio (objetivo)</label>
           <input type="number" id="mes-hest" min="0" placeholder="Ej: 8">
+        </div>
+        <div class="num-field">
+          <label>Manos al mes (objetivo)</label>
+          <input type="number" id="mes-manos-obj" min="0" placeholder="Ej: 30000">
         </div>
         <div class="num-field">
           <label>Horas de volumen (real)</label>
@@ -1161,6 +1220,7 @@ let monthOffset = 0;
 // current session index per tab
 let warmSessIdx = 0;
 let coolSessIdx = 0;
+let currentFraseIdx = null; // null = day-based auto
 
 // ════════════════════════════════════════════
 // MIGRATION: old format → new array format
@@ -1199,11 +1259,20 @@ migrateDB();
 // ════════════════════════════════════════════
 function todayStr(off = 0) {
   const d = new Date(); d.setDate(d.getDate() + off);
-  return d.toISOString().slice(0, 10);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+function localDateStr(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
 }
 function monthStr(off = 0) {
   const d = new Date(); d.setMonth(d.getMonth() + off);
-  return d.toISOString().slice(0, 7);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
 }
 function fmtDay(str) {
   const d = new Date(str + 'T12:00:00');
@@ -1282,12 +1351,14 @@ function changeDay(d) {
   dayOffset += d;
   warmSessIdx = 0;
   coolSessIdx = 0;
+  currentFraseIdx = null;
   renderWarm(); renderCool(); renderDash(); renderDayLabels();
 }
 function goToday() {
   dayOffset = 0;
   warmSessIdx = 0;
   coolSessIdx = 0;
+  currentFraseIdx = null;
   renderWarm(); renderCool(); renderDash(); renderDayLabels();
 }
 
@@ -1377,6 +1448,8 @@ function renderWarm() {
   sel.innerHTML = db.streak >= 2
     ? `<div class="streak-banner"><div class="si">🔥</div><div class="st">${db.streak} días seguidos</div></div>`
     : '';
+
+  renderFrases();
 }
 
 function toggleHabit(cat, i, str) {
@@ -1523,7 +1596,7 @@ function checkMonthEndAlert() {
   if (!alertEl) return;
 
   const today     = new Date();
-  const todayISO  = today.toISOString().slice(0, 10);
+  const todayISO  = localDateStr(today);
 
   // Es el último día del mes si mañana es día 1 de otro mes
   const tomorrow  = new Date(today); tomorrow.setDate(today.getDate() + 1);
@@ -1540,7 +1613,7 @@ function checkMonthEndAlert() {
     checkMonth = todayISO.slice(0, 7); // mes actual
   } else {
     const prev = new Date(today); prev.setDate(0);
-    checkMonth = prev.toISOString().slice(0, 7); // mes anterior
+    checkMonth = `${prev.getFullYear()}-${String(prev.getMonth()+1).padStart(2,'0')}`; // mes anterior
   }
 
   // ¿Ya fue descartada esta alerta?
@@ -1637,7 +1710,7 @@ function renderDash() {
   const last7 = [];
   for (let i = 6; i >= 0; i--) {
     const d = new Date(); d.setDate(d.getDate() + dayOffset - i);
-    const dk = d.toISOString().slice(0, 10);
+    const dk = localDateStr(d);
     const dd = (db.pt4 || {})[dk];
     last7.push({ label: ['D','L','M','X','J','V','S'][d.getDay()], horas: dd ? dd.horas : 0, manos: dd ? dd.manos : 0, isToday: i === 0 });
   }
@@ -1669,6 +1742,20 @@ ${manosTxt}`;
       <input type="file" id="pt4-file-dash" accept=".csv" class="file-inp" style="padding:6px 10px;font-size:12px;">
       <button class="btn btn-sm btn-g" onclick="importPT4('pt4-file-dash')">Importar</button>
     </div>`;
+
+  // ── Horas de estudio del día ──
+  const hestHoy = (db.estudio_horas || {})[str] || '';
+  pt4Html += `
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid #f0f2f7;">
+      <div style="font-size:11px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:6px;">📚 Horas de estudio</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input type="number" id="dash-hest-inp" min="0" step="0.25" placeholder="0" value="${hestHoy}"
+          style="width:75px;border:1px solid #e5e7eb;border-radius:8px;padding:7px 10px;font-size:15px;font-weight:700;text-align:center;background:#fafafa;font-family:inherit;color:#1e1e2e;">
+        <span style="font-size:12px;color:#6b7280;">horas estudiadas${dayOffset !== 0 ? ' (día seleccionado)' : ' hoy'}</span>
+        <button class="btn btn-sm btn-p" style="margin-left:auto;" onclick="saveEstudioHoras('${str}')">Guardar</button>
+      </div>
+    </div>`;
+
   pt4El.innerHTML = pt4Html;
 
   // ── Mejoras pendientes ──
@@ -1692,6 +1779,8 @@ ${manosTxt}`;
 
   // ── Calendario semanal ──
   renderCalInDash();
+
+  renderFrases();
 }
 
 function addMejoraDash() {
@@ -1703,13 +1792,136 @@ function addMejoraDash() {
 }
 
 // ════════════════════════════════════════════
+// FRASES MOTIVADORAS
+// ════════════════════════════════════════════
+function hashDate(s) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) & 0xffff;
+  return h;
+}
+
+function getActiveFraseIdx() {
+  const frases = db.frases || [];
+  if (!frases.length) return -1;
+  if (currentFraseIdx !== null) {
+    return ((currentFraseIdx % frases.length) + frases.length) % frases.length;
+  }
+  return hashDate(todayStr(dayOffset)) % frases.length;
+}
+
+function renderFrases() {
+  if (!db.frases) db.frases = [];
+  const frases = db.frases;
+  const total  = frases.length;
+  const idx    = getActiveFraseIdx();
+  const frase  = frases[idx] || '';
+
+  // ── Warmup card ──
+  const fbody  = document.getElementById('frases-body');
+  const fcount = document.getElementById('frases-count');
+  if (fbody) {
+    if (fcount) fcount.textContent = total ? `${total} frase${total !== 1 ? 's' : ''}` : '';
+    let h = '';
+    if (total > 0) {
+      h += `
+        <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:14px;">
+          <button class="btn btn-ghost btn-sm" onclick="prevFrase()" style="flex-shrink:0;margin-top:2px;font-size:16px;padding:4px 9px;">‹</button>
+          <div style="flex:1;text-align:center;padding:4px 0;">
+            <div style="font-size:15px;font-style:italic;color:#374151;line-height:1.6;font-weight:500;">"${frase}"</div>
+            <div style="font-size:10px;color:#d1d5db;margin-top:6px;">${idx + 1} / ${total}</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="nextFrase()" style="flex-shrink:0;margin-top:2px;font-size:16px;padding:4px 9px;">›</button>
+        </div>
+        <div style="border-top:1px solid #f0f2f7;padding-top:10px;max-height:180px;overflow-y:auto;">`;
+      frases.forEach((f, i) => {
+        const active = i === idx;
+        h += `<div class="frase-list-item" style="${active ? 'color:#6366f1;font-weight:600;' : 'color:#6b7280;'}">
+          <span style="flex:1;line-height:1.4;">${f}</span>
+          <span style="color:#d1d5db;cursor:pointer;font-size:14px;flex-shrink:0;" onclick="delFrase(${i})" title="Eliminar">×</span>
+        </div>`;
+      });
+      h += `</div>`;
+    } else {
+      h += `<div class="empty">Sin frases — añade una para motivarte antes de cada sesión</div>`;
+    }
+    h += `<div class="add-row" style="margin-top:12px;">
+      <input type="text" id="inp-frase" placeholder="Ej: El proceso es el resultado...">
+      <button class="btn btn-sm btn-p" onclick="addFrase()">+</button>
+    </div>`;
+    fbody.innerHTML = h;
+  }
+
+  // ── Dashboard banner ──
+  const banner = document.getElementById('dash-frase-banner');
+  if (banner) {
+    if (total > 0 && frase) {
+      banner.innerHTML = `
+        <div class="frase-banner">
+          <span style="font-size:18px;flex-shrink:0;">💬</span>
+          <span class="fb-text">"${frase}"</span>
+          <button class="btn btn-ghost btn-sm" onclick="nextFrase()" style="flex-shrink:0;font-size:16px;padding:4px 9px;" title="Siguiente frase">›</button>
+        </div>`;
+    } else {
+      banner.innerHTML = '';
+    }
+  }
+}
+
+function prevFrase() {
+  const total = (db.frases || []).length;
+  if (!total) return;
+  const cur = getActiveFraseIdx();
+  currentFraseIdx = (cur - 1 + total) % total;
+  renderFrases();
+}
+function nextFrase() {
+  const total = (db.frases || []).length;
+  if (!total) return;
+  const cur = getActiveFraseIdx();
+  currentFraseIdx = (cur + 1) % total;
+  renderFrases();
+}
+function addFrase() {
+  const inp = document.getElementById('inp-frase');
+  if (!inp) return;
+  const txt = inp.value.trim(); if (!txt) return;
+  if (!db.frases) db.frases = [];
+  db.frases.push(txt);
+  currentFraseIdx = db.frases.length - 1;
+  inp.value = ''; persist(db); renderFrases(); toast('Frase añadida ✓');
+}
+function delFrase(i) {
+  if (!db.frases) return;
+  db.frases.splice(i, 1);
+  currentFraseIdx = null;
+  persist(db); renderFrases();
+}
+
+function saveEstudioHoras(str) {
+  if (!db.estudio_horas) db.estudio_horas = {};
+  const inp = document.getElementById('dash-hest-inp');
+  if (!inp) return;
+  const val = parseFloat(inp.value);
+  if (inp.value === '' || isNaN(val) || val < 0) {
+    delete db.estudio_horas[str];
+  } else {
+    db.estudio_horas[str] = val;
+  }
+  persist(db); renderDash();
+  const mesStr = str.substring(0, 7);
+  const mesActual = monthStr(monthOffset);
+  if (mesStr === mesActual) renderMes();
+  toast('Horas de estudio guardadas ✓');
+}
+
+// ════════════════════════════════════════════
 // MES
 // ════════════════════════════════════════════
 function changeMonth(d) { monthOffset += d; renderMes(); }
 function goCurrentMonth() { monthOffset = 0; renderMes(); }
 
 function getMonthData(str) {
-  if (!db.mes[str]) db.mes[str] = { hvol:'', hest:'', hvol_real:'', hest_real:'', topics:[], rutina:[], saved:false, revisiones:[] };
+  if (!db.mes[str]) db.mes[str] = { hvol:'', hest:'', hvol_real:'', hest_real:'', manos_obj:'', topics:[], rutina:[], saved:false, revisiones:[] };
   return db.mes[str];
 }
 
@@ -1723,31 +1935,51 @@ function renderMes() {
   document.getElementById('mes-hest').value      = md.hest      || '';
   document.getElementById('mes-hvol-real').value = md.hvol_real || '';
   document.getElementById('mes-hest-real').value = md.hest_real || '';
+  document.getElementById('mes-manos-obj').value = md.manos_obj || '';
 
   // ── PT4 acumulado del mes ──
-  const pt4Entries = Object.entries(db.pt4 || {}).filter(([d]) => d.startsWith(str));
-  const pt4Hours   = pt4Entries.reduce((s, [, v]) => s + v.horas, 0);
-  const pt4Manos   = pt4Entries.reduce((s, [, v]) => s + v.manos, 0);
-  const pt4Block   = document.getElementById('mes-pt4-block');
+  const pt4Entries  = Object.entries(db.pt4 || {}).filter(([d]) => d.startsWith(str));
+  const pt4Hours    = pt4Entries.reduce((s, [, v]) => s + v.horas, 0);
+  const pt4Manos    = pt4Entries.reduce((s, [, v]) => s + v.manos, 0);
+  // horas de estudio acumuladas (db.estudio_horas)
+  const hestEntries = Object.entries(db.estudio_horas || {}).filter(([d]) => d.startsWith(str));
+  const hestAcum    = hestEntries.reduce((s, [, v]) => s + v, 0);
+  const pt4Block    = document.getElementById('mes-pt4-block');
   if (pt4Block) {
-    if (pt4Entries.length > 0) {
-      const hvol = parseFloat(md.hvol) || 0;
-      const pct  = hvol ? Math.min(Math.round(pt4Hours / hvol * 100), 100) : null;
-      const col  = pct === null ? '#6366f1' : pct >= 80 ? '#15803d' : pct >= 50 ? '#b45309' : '#b91c1c';
+    if (pt4Entries.length > 0 || hestEntries.length > 0) {
+      const hvol      = parseFloat(md.hvol) || 0;
+      const hest      = parseFloat(md.hest) || 0;
+      const manosObj  = parseInt(md.manos_obj) || 0;
+      const pctVol    = hvol ? Math.min(Math.round(pt4Hours / hvol * 100), 100) : null;
+      const pctEst    = hest ? Math.min(Math.round(hestAcum / hest * 100), 100) : null;
+      const pctManos  = manosObj ? Math.min(Math.round(pt4Manos / manosObj * 100), 100) : null;
+      const colVol    = pctVol  === null ? '#6366f1' : pctVol  >= 80 ? '#15803d' : pctVol  >= 50 ? '#b45309' : '#b91c1c';
+      const colEst    = pctEst  === null ? '#059669' : pctEst  >= 80 ? '#15803d' : pctEst  >= 50 ? '#b45309' : '#b91c1c';
+      const colManos  = pctManos=== null ? '#6366f1' : pctManos>= 80 ? '#15803d' : pctManos>= 50 ? '#b45309' : '#b91c1c';
+      const dias = pt4Entries.length;
       pt4Block.innerHTML = `
         <div style="background:#eff0ff;border:1px solid #c7d2fe;border-radius:10px;padding:12px 14px;margin-bottom:14px;">
-          <div style="font-size:10px;font-weight:700;color:#4338ca;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:8px;">📊 Acumulado PT4 este mes · ${pt4Entries.length} día${pt4Entries.length!==1?'s':''}</div>
-          <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;">
-            <div>
-              <div style="font-size:24px;font-weight:800;color:#4338ca;line-height:1;">${pt4Hours.toFixed(1)}<span style="font-size:13px;">h</span></div>
-              <div style="font-size:11px;color:#6b7280;">horas jugadas</div>
+          <div style="font-size:10px;font-weight:700;color:#4338ca;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:10px;">📊 Acumulado este mes${dias > 0 ? ' · PT4 ' + dias + ' día' + (dias!==1?'s':'') : ''}</div>
+          <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;">
+            ${pt4Entries.length > 0 ? `
+            <div style="text-align:center;min-width:58px;">
+              <div style="font-size:22px;font-weight:800;color:#4338ca;line-height:1;">${pt4Hours.toFixed(1)}<span style="font-size:11px;">h</span></div>
+              <div style="font-size:10px;color:#6b7280;">horas jugadas</div>
+              ${pctVol !== null ? `<div style="font-size:11px;font-weight:700;color:${colVol};margin-top:2px;">${pctVol}%</div>` : ''}
             </div>
-            <div style="width:1px;background:#c7d2fe;align-self:stretch;"></div>
-            <div>
-              <div style="font-size:24px;font-weight:800;color:#4338ca;line-height:1;">${pt4Manos.toLocaleString('es-ES')}</div>
-              <div style="font-size:11px;color:#6b7280;">manos</div>
-            </div>
-            ${pct !== null ? `<div style="width:1px;background:#c7d2fe;align-self:stretch;"></div><div><div style="font-size:24px;font-weight:800;color:${col};line-height:1;">${pct}%</div><div style="font-size:11px;color:#6b7280;">del objetivo</div></div>` : ''}
+            <div style="width:1px;background:#c7d2fe;align-self:stretch;min-height:40px;"></div>
+            <div style="text-align:center;min-width:58px;">
+              <div style="font-size:22px;font-weight:800;color:#4338ca;line-height:1;">${pt4Manos.toLocaleString('es-ES')}</div>
+              <div style="font-size:10px;color:#6b7280;">manos</div>
+              ${pctManos !== null ? `<div style="font-size:11px;font-weight:700;color:${colManos};margin-top:2px;">${pctManos}% de ${manosObj.toLocaleString('es-ES')}</div>` : ''}
+            </div>` : ''}
+            ${hestEntries.length > 0 ? `
+            ${pt4Entries.length > 0 ? '<div style="width:1px;background:#c7d2fe;align-self:stretch;min-height:40px;"></div>' : ''}
+            <div style="text-align:center;min-width:58px;">
+              <div style="font-size:22px;font-weight:800;color:#059669;line-height:1;">${hestAcum.toFixed(1)}<span style="font-size:11px;">h</span></div>
+              <div style="font-size:10px;color:#6b7280;">estudio</div>
+              ${pctEst !== null ? `<div style="font-size:11px;font-weight:700;color:${colEst};margin-top:2px;">${pctEst}%</div>` : ''}
+            </div>` : ''}
           </div>
         </div>`;
     } else {
@@ -1819,6 +2051,7 @@ function saveMonth() {
   md.hest      = document.getElementById('mes-hest').value;
   md.hvol_real = document.getElementById('mes-hvol-real').value;
   md.hest_real = document.getElementById('mes-hest-real').value;
+  md.manos_obj = document.getElementById('mes-manos-obj').value;
   md.saved = true;
   persist(db); renderMes(); toast('Mes guardado ✓');
 }
@@ -1845,7 +2078,7 @@ function closeModal() { document.getElementById('modal-ov').classList.remove('op
 function saveReview() {
   const str = monthStr(monthOffset);
   getMonthData(str).revisiones.push({
-    fecha:    new Date().toISOString().slice(0,10),
+    fecha:    localDateStr(new Date()),
     bien:     document.getElementById('rev-bien').value,
     fallo:    document.getElementById('rev-fallo').value,
     ajuste:   document.getElementById('rev-ajuste').value,
@@ -1890,6 +2123,7 @@ function renderDirs() {
     : '<div class="empty">Sin dirección aún — añade la tuya abajo</div>';
   document.getElementById('dir-porqué').value = db.dirs.porqué || '';
 }
+
 function addDir() {
   const inp   = document.getElementById('inp-dir');
   const por   = document.getElementById('inp-dir-por');
@@ -2173,7 +2407,7 @@ function getCalWeekStart(offset = 0) {
   return d;
 }
 function calWeekKey(offset = 0) {
-  return getCalWeekStart(offset).toISOString().slice(0,10);
+  return localDateStr(getCalWeekStart(offset));
 }
 function changeCalWeek(dir) { calWeekOffset += dir; renderCalInDash(); }
 function goCalToday() { calWeekOffset = 0; renderCalInDash(); }
@@ -2185,7 +2419,7 @@ function getCalWeekData(wkey) {
     for (let i = 0; i < 7; i++) {
       const d = new Date(wkey + 'T12:00:00');
       d.setDate(d.getDate() + i);
-      const dk = d.toISOString().slice(0,10);
+      const dk = localDateStr(d);
       days[dk] = [];
     }
     db.cal[wkey] = days;
@@ -2210,24 +2444,29 @@ function renderCalInDash() {
 
   gridEl.innerHTML = DAYS.map((dayName, i) => {
     const d = new Date(start); d.setDate(d.getDate() + i);
-    const dk = d.toISOString().slice(0,10);
+    const dk = localDateStr(d);
     const blocks = wdata[dk] || [];
     const isToday = dk === todayIso;
+    const isRest = !!(db.descanso && db.descanso[dk]);
+    const bodyContent = isRest
+      ? '<div class="cal-rest-badge">🛌 Día de descanso</div>'
+      : blocks.map((b, bi) => `
+          <div class="cal-block ${b.done ? 'done' : ''}" onclick="toggleCalBlock('${wkey}','${dk}',${bi})">
+            <input type="checkbox" ${b.done ? 'checked' : ''} onclick="event.stopPropagation();toggleCalBlock('${wkey}','${dk}',${bi})">
+            <span style="flex:1;line-height:1.3;font-size:12px;">${b.texto}</span>
+            <span class="cb-del" onclick="event.stopPropagation();delCalBlock('${wkey}','${dk}',${bi})">×</span>
+          </div>`).join('') + `<button class="cal-add-btn" onclick="promptCalBlock('${wkey}','${dk}')">+ spot</button>`;
     return `
-      <div class="cal-day-card ${isToday ? 'today' : ''}">
+      <div class="cal-day-card ${isToday ? 'today' : ''} ${isRest ? 'rest' : ''}">
         <div class="cal-day-head">
           <span class="cal-day-name">${dayName}</span>
           <span class="cal-day-num">${d.getDate()}</span>
+          <label class="cal-rest-toggle" onclick="event.stopPropagation()">
+            <input type="checkbox" ${isRest ? 'checked' : ''} onchange="toggleDescanso('${dk}')">
+            Descanso
+          </label>
         </div>
-        <div class="cal-day-body">
-          ${blocks.map((b, bi) => `
-            <div class="cal-block ${b.done ? 'done' : ''}" onclick="toggleCalBlock('${wkey}','${dk}',${bi})">
-              <input type="checkbox" ${b.done ? 'checked' : ''} onclick="event.stopPropagation();toggleCalBlock('${wkey}','${dk}',${bi})">
-              <span style="flex:1;line-height:1.3;font-size:12px;">${b.texto}</span>
-              <span class="cb-del" onclick="event.stopPropagation();delCalBlock('${wkey}','${dk}',${bi})">×</span>
-            </div>`).join('')}
-          <button class="cal-add-btn" onclick="promptCalBlock('${wkey}','${dk}')">+ spot</button>
-        </div>
+        <div class="cal-day-body">${bodyContent}</div>
       </div>`;
   }).join('');
 }
@@ -2240,6 +2479,16 @@ function delCalBlock(wkey, dk, bi) {
   db.cal[wkey][dk].splice(bi, 1);
   persist(db); renderCalInDash();
 }
+function toggleDescanso(dk) {
+  if (!db.descanso) db.descanso = {};
+  if (db.descanso[dk]) {
+    delete db.descanso[dk];
+  } else {
+    db.descanso[dk] = true;
+  }
+  persist(db); renderCalInDash();
+}
+
 // ── Custom prompt modal ──
 let _promptCallback = null;
 function showPrompt(title, sub, placeholder, confirmLabel, onConfirm) {
@@ -2260,14 +2509,16 @@ function closePrompt() {
 function confirmPrompt() {
   const txt = document.getElementById('prompt-inp').value.trim();
   if (!txt) { document.getElementById('prompt-inp').style.borderColor = '#ef4444'; return; }
+  const cb = _promptCallback; // guarda antes de que closePrompt lo ponga a null
   closePrompt();
-  if (_promptCallback) _promptCallback(txt);
+  if (cb) cb(txt);
 }
 
 function promptCalBlock(wkey, dk) {
   const d = new Date(dk + 'T12:00:00');
   const label = d.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'short' });
   showPrompt('Nuevo spot', label, '¿Qué quieres trabajar este día?', 'Añadir', txt => {
+    if (!db.cal[wkey]) db.cal[wkey] = {};
     if (!db.cal[wkey][dk]) db.cal[wkey][dk] = [];
     db.cal[wkey][dk].push({ texto: txt, done: false, id: Date.now() });
     persist(db); renderCalInDash();

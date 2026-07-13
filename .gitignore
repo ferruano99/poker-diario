@@ -1,0 +1,19 @@
+legacy/mis-datos.json
+
+# Env
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Node
+node_modules/
+frontend/dist/
+
+# Misc
+.DS_Store
