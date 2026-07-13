@@ -37,7 +37,7 @@ user recibe 403 en require_admin.
 ```
 
 ## Slice 2 — Admin mínimo
-- [ ] Completado
+- [x] Completado
 
 ```
 Lee @spec.md (§3 rutas de admin, §5) y @CLAUDE.md.
