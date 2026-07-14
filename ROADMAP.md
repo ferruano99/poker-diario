@@ -62,7 +62,7 @@ crear sesión de hoy, marcar hábitos, guardar, recargar y persiste.
 ```
 
 ## Slice 4 — Cooldown
-- [ ] Completado
+- [x] Completado
 
 ```
 Lee @spec.md (§4: cooldowns) y la vista Cooldown de @legacy/index.html

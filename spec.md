@@ -48,7 +48,7 @@ Derivado del `defaultDB()` de la app actual:
 - **habit_templates**: id, user_id, tipo (`mental` | `estudio`), texto, orden, activo. Plantilla que se copia a cada sesión nueva.
 - **sessions**: id, user_id, fecha (date), indice (int, varias sesiones por día), saved (bool), cool_saved (bool). Única por (user_id, fecha, indice).
 - **session_habits**: id, session_id, tipo (`mental` | `estudio` | `cool_extra`), texto, done (bool), orden.
-- **cooldowns** (1:1 con session): session_id, rating (1-5), energy (1-5), bien (text), error (text), manana (text).
+- **cooldowns** (1:1 con session): session_id, rating (1-10), energy (1-10), bien (text), error (text), manana (text). Las "notas extra" del cooldown son `session_habits` con tipo `cool_extra`. Al guardar, el `error` genera/actualiza una fila en `mejoras` (from_cooldown, dedup por source_key).
 - **month_goals**: id, user_id, mes (`YYYY-MM`), datos JSONB (volumen, estudio, topics, rutina, revisión mensual — misma forma que el objeto `mes` actual).
 - **direction_items**: id, user_id, texto, orden, done; más un campo `porque` (text) a nivel de usuario (tabla `user_direction` o columna en users.settings).
 - **mejoras**: id, user_id, texto, fecha, archived (bool), from_cooldown (bool), source_key (nullable).
