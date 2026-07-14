@@ -5,6 +5,8 @@ import { useAuth } from './auth/AuthContext'
 import Layout from './components/Layout'
 import AdminPage from './pages/AdminPage'
 import CooldownPage from './pages/CooldownPage'
+import DashboardPage from './pages/DashboardPage'
+import HistorialPage from './pages/HistorialPage'
 import LoginPage from './pages/LoginPage'
 import WarmupPage from './pages/WarmupPage'
 
@@ -37,6 +39,26 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route
+        path="/"
+        element={
+          <RequireAuth>
+            <Layout>
+              <DashboardPage />
+            </Layout>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/historial"
+        element={
+          <RequireAuth>
+            <Layout>
+              <HistorialPage />
+            </Layout>
+          </RequireAuth>
+        }
+      />
+      <Route
         path="/warmup"
         element={
           <RequireAuth>
@@ -64,7 +86,7 @@ export default function App() {
           </RequireAdmin>
         }
       />
-      <Route path="*" element={<Navigate to="/warmup" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
 }

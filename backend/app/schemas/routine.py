@@ -86,3 +86,9 @@ class CooldownIn(BaseModel):
     bien: str = Field(default="", max_length=5000)
     error: str = Field(default="", max_length=5000)
     manana: str = Field(default="", max_length=5000)
+
+
+# ── Historial (GET /history) ──
+class HistoryDayOut(BaseModel):
+    fecha: date
+    sessions: list[SessionOut]

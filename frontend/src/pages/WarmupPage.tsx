@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useMutation } from '@tanstack/react-query'
 
+import { useAuth } from '../auth/AuthContext'
 import DateNav from '../components/DateNav'
 import SessionBar from '../components/SessionBar'
 import { useDaySessions } from '../hooks/useDaySessions'
@@ -11,6 +12,7 @@ const RING_C = 131.9 // circunferencia del anillo (r = 21)
 export default function WarmupPage() {
   const day = useDaySessions()
   const { session } = day
+  const { refreshUser } = useAuth()
 
   const addHabit = useMutation({
     mutationFn: ({ sessionId, tipo, texto }: { sessionId: number; tipo: HabitTipo; texto: string }) =>
@@ -29,7 +31,11 @@ export default function WarmupPage() {
   })
   const saveSession = useMutation({
     mutationFn: (sessionId: number) => api.saveSession(sessionId),
-    onSuccess: day.invalidate,
+    // Guardar el warmup puede cambiar la racha (spec §4: en settings del usuario).
+    onSuccess: () => {
+      day.invalidate()
+      void refreshUser()
+    },
   })
 
   const mutating =

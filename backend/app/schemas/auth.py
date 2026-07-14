@@ -34,3 +34,4 @@ class UserOut(BaseModel):
     role: Role
     activo: bool
     created_at: datetime
+    streak: int

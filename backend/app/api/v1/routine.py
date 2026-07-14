@@ -1,7 +1,7 @@
 from datetime import date
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.api.deps import DbSession, require_feature
 from app.models.routine import Cooldown, HabitTemplate, HabitTipo, SessionHabit
@@ -13,6 +13,7 @@ from app.schemas.routine import (
     HabitCreate,
     HabitOut,
     HabitPatch,
+    HistoryDayOut,
     SessionOut,
     SessionPatch,
     TemplateHabitOut,
@@ -81,7 +82,7 @@ def patch_session(
     session_id: int, data: SessionPatch, user: RoutineUser, db: DbSession
 ) -> SessionOut:
     session = _owned_session_or_404(db, user, session_id)
-    svc.update_session(db, session, saved=data.saved)
+    svc.update_session(db, user, session, saved=data.saved)
     db.commit()
     return SessionOut.model_validate(session)
 
@@ -156,3 +157,18 @@ def put_cooldown(
     cooldown = svc.put_cooldown(db, user, session, data)
     db.commit()
     return cooldown
+
+
+# ── Historial ──
+@router.get("/history", response_model=list[HistoryDayOut])
+def get_history(
+    user: RoutineUser,
+    db: DbSession,
+    date_from: Annotated[date | None, Query(alias="from")] = None,
+    date_to: Annotated[date | None, Query(alias="to")] = None,
+) -> list[HistoryDayOut]:
+    days = svc.get_history_days(db, user, date_from=date_from, date_to=date_to)
+    return [
+        HistoryDayOut(fecha=fecha, sessions=[SessionOut.model_validate(s) for s in sessions])
+        for fecha, sessions in days
+    ]

@@ -10,6 +10,7 @@ export interface UserOut {
   role: Role
   activo: boolean
   created_at: string
+  streak: number
 }
 
 export interface TokenOut {
@@ -55,6 +56,12 @@ export interface SessionOut {
   cool_saved: boolean
   habits: Habit[]
   cooldown: Cooldown | null
+}
+
+// ── Historial ──
+export interface HistoryDay {
+  fecha: string
+  sessions: SessionOut[]
 }
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api/v1'
@@ -172,5 +179,12 @@ export const api = {
       method: 'PUT',
       body: JSON.stringify(cooldown),
     })
+  },
+  getHistory(from?: string, to?: string): Promise<HistoryDay[]> {
+    const params = new URLSearchParams()
+    if (from) params.set('from', from)
+    if (to) params.set('to', to)
+    const qs = params.toString()
+    return request<HistoryDay[]>(`/history${qs ? `?${qs}` : ''}`)
   },
 }
