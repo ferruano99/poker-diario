@@ -2,8 +2,18 @@ import type { ReactNode } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 
 import { useAuth } from './auth/AuthContext'
+import Layout from './components/Layout'
 import AdminPage from './pages/AdminPage'
 import LoginPage from './pages/LoginPage'
+import WarmupPage from './pages/WarmupPage'
+
+function RequireAuth({ children }: { children: ReactNode }) {
+  const { user, loading } = useAuth()
+
+  if (loading) return <p style={{ padding: '2rem' }}>Cargando…</p>
+  if (!user) return <Navigate to="/login" replace />
+  return <>{children}</>
+}
 
 function RequireAdmin({ children }: { children: ReactNode }) {
   const { user, loading, logout } = useAuth()
@@ -26,6 +36,16 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route
+        path="/warmup"
+        element={
+          <RequireAuth>
+            <Layout>
+              <WarmupPage />
+            </Layout>
+          </RequireAuth>
+        }
+      />
+      <Route
         path="/admin"
         element={
           <RequireAdmin>
@@ -33,7 +53,7 @@ export default function App() {
           </RequireAdmin>
         }
       />
-      <Route path="*" element={<Navigate to="/admin" replace />} />
+      <Route path="*" element={<Navigate to="/warmup" replace />} />
     </Routes>
   )
 }

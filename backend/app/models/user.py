@@ -5,7 +5,6 @@ from typing import Any
 from sqlalchemy import (
     Boolean,
     DateTime,
-    Enum,
     ForeignKey,
     String,
     UniqueConstraint,
@@ -14,7 +13,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.base import Base
+from app.models.base import Base, pg_enum
 
 
 class Plan(enum.StrEnum):
@@ -34,15 +33,6 @@ class AuthProvider(enum.StrEnum):
     github = "github"
 
 
-def _pg_enum(enum_cls: type[enum.Enum], name: str) -> Enum:
-    """Enum nativo de Postgres cuyos valores almacenados son los strings del enum."""
-    return Enum(
-        enum_cls,
-        name=name,
-        values_callable=lambda e: [member.value for member in e],
-    )
-
-
 class User(Base):
     __tablename__ = "users"
 
@@ -50,8 +40,8 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(320), unique=True, index=True)
     # Nullable: costura SSO (un usuario puede autenticarse solo por OAuth).
     password_hash: Mapped[str | None] = mapped_column(String(255), default=None)
-    plan: Mapped[Plan] = mapped_column(_pg_enum(Plan, "plan"), default=Plan.free)
-    role: Mapped[Role] = mapped_column(_pg_enum(Role, "role"), default=Role.user)
+    plan: Mapped[Plan] = mapped_column(pg_enum(Plan, "plan"), default=Plan.free)
+    role: Mapped[Role] = mapped_column(pg_enum(Role, "role"), default=Role.user)
     activo: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
@@ -73,7 +63,7 @@ class AuthIdentity(Base):
     user_id: Mapped[int] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), index=True
     )
-    provider: Mapped[AuthProvider] = mapped_column(_pg_enum(AuthProvider, "auth_provider"))
+    provider: Mapped[AuthProvider] = mapped_column(pg_enum(AuthProvider, "auth_provider"))
     provider_user_id: Mapped[str] = mapped_column(String(320))
 
     user: Mapped[User] = relationship(back_populates="identities")

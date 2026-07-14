@@ -60,7 +60,7 @@ Derivado del `defaultDB()` de la app actual:
 
 - **Auth:** POST /auth/register, POST /auth/login, POST /auth/refresh
 - **Templates:** GET/PUT /templates
-- **Sesiones:** GET /days/{fecha}/sessions, POST /days/{fecha}/sessions, PATCH /sessions/{id}, DELETE /sessions/{id}; PATCH /sessions/{id}/habits/{hid}; PUT /sessions/{id}/cooldown
+- **Sesiones:** GET /days/{fecha}/sessions, POST /days/{fecha}/sessions, PATCH /sessions/{id}, DELETE /sessions/{id}; POST /sessions/{id}/habits, PATCH /sessions/{id}/habits/{hid}, DELETE /sessions/{id}/habits/{hid}; PUT /sessions/{id}/cooldown
 - **Mes:** GET/PUT /months/{YYYY-MM}
 - **Dirección:** GET/PUT /direction
 - **Mejoras:** GET /mejoras, POST /mejoras, PATCH /mejoras/{id} (archivar), DELETE
