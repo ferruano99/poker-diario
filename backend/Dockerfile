@@ -17,4 +17,6 @@ COPY alembic ./alembic
 COPY alembic.ini ./
 
 EXPOSE 8000
-CMD ["uv", "run", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Aplica las migraciones antes de arrancar; `exec` deja uvicorn como PID 1
+# para que reciba señales de apagado correctamente.
+CMD ["sh", "-c", "uv run alembic upgrade head && exec uv run uvicorn app.main:app --host 0.0.0.0 --port 8000"]
