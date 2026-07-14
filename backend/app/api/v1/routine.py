@@ -4,10 +4,12 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.api.deps import DbSession, require_feature
-from app.models.routine import HabitTemplate, HabitTipo, SessionHabit
+from app.models.routine import Cooldown, HabitTemplate, HabitTipo, SessionHabit
 from app.models.routine import Session as SessionModel
 from app.models.user import User
 from app.schemas.routine import (
+    CooldownIn,
+    CooldownOut,
     HabitCreate,
     HabitOut,
     HabitPatch,
@@ -143,3 +145,14 @@ def delete_habit(
     habit = _owned_habit_or_404(db, user, session_id, habit_id)
     svc.delete_habit(db, habit)
     db.commit()
+
+
+# ── Cooldown ──
+@router.put("/sessions/{session_id}/cooldown", response_model=CooldownOut)
+def put_cooldown(
+    session_id: int, data: CooldownIn, user: RoutineUser, db: DbSession
+) -> Cooldown:
+    session = _owned_session_or_404(db, user, session_id)
+    cooldown = svc.put_cooldown(db, user, session, data)
+    db.commit()
+    return cooldown

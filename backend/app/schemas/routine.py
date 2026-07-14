@@ -2,7 +2,7 @@ from datetime import date
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.models.routine import HabitTipo, SessionHabitTipo
+from app.models.routine import SessionHabitTipo
 
 
 # ── Plantilla (GET/PUT /templates) ──
@@ -41,6 +41,16 @@ class HabitOut(BaseModel):
     orden: int
 
 
+class CooldownOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    rating: int | None
+    energy: int | None
+    bien: str
+    error: str
+    manana: str
+
+
 class SessionOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -50,10 +60,11 @@ class SessionOut(BaseModel):
     saved: bool
     cool_saved: bool
     habits: list[HabitOut]
+    cooldown: CooldownOut | None = None
 
 
 class HabitCreate(BaseModel):
-    tipo: HabitTipo
+    tipo: SessionHabitTipo
     texto: str = Field(min_length=1, max_length=500)
 
 
@@ -65,3 +76,13 @@ class SessionPatch(BaseModel):
     """Campos mutables de la sesión. Solo se aplican los enviados."""
 
     saved: bool | None = None
+
+
+class CooldownIn(BaseModel):
+    """Reflexión de cierre; guardar marca la sesión como cool_saved."""
+
+    rating: int | None = Field(default=None, ge=1, le=10)
+    energy: int | None = Field(default=None, ge=1, le=10)
+    bien: str = Field(default="", max_length=5000)
+    error: str = Field(default="", max_length=5000)
+    manana: str = Field(default="", max_length=5000)
