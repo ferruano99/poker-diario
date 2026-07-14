@@ -379,6 +379,12 @@ input {
   margin-top: 14px;
 }
 
+/* Dentro del grid de dos columnas el espaciado lo da `gap`, no el margen
+   (si no, la segunda tarjeta quedaría 14px más baja que la primera). */
+.two-col .card + .card {
+  margin-top: 0;
+}
+
 .cool-subhead {
   font-size: 11px;
   font-weight: 600;
