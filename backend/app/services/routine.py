@@ -3,10 +3,17 @@ from datetime import date
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from app.models.routine import HabitTemplate, HabitTipo, SessionHabit, SessionHabitTipo
+from app.models.mejora import Mejora
+from app.models.routine import (
+    Cooldown,
+    HabitTemplate,
+    HabitTipo,
+    SessionHabit,
+    SessionHabitTipo,
+)
 from app.models.routine import Session as SessionModel
 from app.models.user import User
-from app.schemas.routine import TemplateIn
+from app.schemas.routine import CooldownIn, TemplateIn
 
 
 # ── Plantilla ──
@@ -119,17 +126,16 @@ def delete_session(db: Session, session: SessionModel) -> bool:
 
 # ── Hábitos ──
 def add_habit(
-    db: Session, session: SessionModel, *, tipo: HabitTipo, texto: str
+    db: Session, session: SessionModel, *, tipo: SessionHabitTipo, texto: str
 ) -> SessionHabit:
-    habit_tipo = SessionHabitTipo(tipo.value)
     max_orden = db.scalar(
         select(func.max(SessionHabit.orden)).where(
-            SessionHabit.session_id == session.id, SessionHabit.tipo == habit_tipo
+            SessionHabit.session_id == session.id, SessionHabit.tipo == tipo
         )
     )
     orden = 0 if max_orden is None else max_orden + 1
     habit = SessionHabit(
-        session_id=session.id, tipo=habit_tipo, texto=texto, done=False, orden=orden
+        session_id=session.id, tipo=tipo, texto=texto, done=False, orden=orden
     )
     db.add(habit)
     db.flush()
@@ -156,3 +162,60 @@ def set_habit_done(db: Session, habit: SessionHabit, done: bool) -> SessionHabit
 def delete_habit(db: Session, habit: SessionHabit) -> None:
     db.delete(habit)
     db.flush()
+
+
+# ── Cooldown ──
+def _cooldown_source_key(session: SessionModel) -> str:
+    return f"cooldown:{session.id}"
+
+
+def _sync_cooldown_mejora(
+    db: Session, user: User, session: SessionModel, error_text: str
+) -> None:
+    """Genera/actualiza la mejora derivada del error del cooldown (idempotente).
+
+    Como el legacy: solo con texto de error se crea o actualiza; deduplicada por
+    source_key para que re-guardar el cooldown no duplique. Si el error queda
+    vacío, no se toca ninguna mejora existente.
+    """
+    text = error_text.strip()
+    if not text:
+        return
+    source_key = _cooldown_source_key(session)
+    existing = db.scalar(
+        select(Mejora).where(
+            Mejora.user_id == user.id, Mejora.source_key == source_key
+        )
+    )
+    if existing is None:
+        db.add(
+            Mejora(
+                user_id=user.id,
+                texto=text,
+                fecha=session.fecha,
+                archived=False,
+                from_cooldown=True,
+                source_key=source_key,
+            )
+        )
+    else:
+        existing.texto = text
+
+
+def put_cooldown(
+    db: Session, user: User, session: SessionModel, data: CooldownIn
+) -> Cooldown:
+    """Guarda la reflexión de cierre (upsert), marca cool_saved y genera mejora."""
+    cooldown = session.cooldown
+    if cooldown is None:
+        cooldown = Cooldown(session_id=session.id)
+        session.cooldown = cooldown
+    cooldown.rating = data.rating
+    cooldown.energy = data.energy
+    cooldown.bien = data.bien
+    cooldown.error = data.error
+    cooldown.manana = data.manana
+    session.cool_saved = True
+    _sync_cooldown_mejora(db, user, session, data.error)
+    db.flush()
+    return cooldown

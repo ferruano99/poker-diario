@@ -1,7 +1,15 @@
 import enum
 from datetime import date
 
-from sqlalchemy import Boolean, Date, ForeignKey, Integer, String, UniqueConstraint
+from sqlalchemy import (
+    Boolean,
+    Date,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, pg_enum
@@ -55,6 +63,11 @@ class Session(Base):
         cascade="all, delete-orphan",
         order_by="SessionHabit.orden, SessionHabit.id",
     )
+    cooldown: Mapped["Cooldown | None"] = relationship(
+        back_populates="session",
+        cascade="all, delete-orphan",
+        uselist=False,
+    )
 
 
 class SessionHabit(Base):
@@ -74,3 +87,20 @@ class SessionHabit(Base):
     orden: Mapped[int] = mapped_column(Integer, default=0)
 
     session: Mapped[Session] = relationship(back_populates="habits")
+
+
+class Cooldown(Base):
+    """Reflexión de cierre de una sesión (1:1 con `sessions`)."""
+
+    __tablename__ = "cooldowns"
+
+    session_id: Mapped[int] = mapped_column(
+        ForeignKey("sessions.id", ondelete="CASCADE"), primary_key=True
+    )
+    rating: Mapped[int | None] = mapped_column(Integer, default=None)  # calidad, 1-10
+    energy: Mapped[int | None] = mapped_column(Integer, default=None)  # energía, 1-10
+    bien: Mapped[str] = mapped_column(Text, default="")
+    error: Mapped[str] = mapped_column(Text, default="")
+    manana: Mapped[str] = mapped_column(Text, default="")
+
+    session: Mapped[Session] = relationship(back_populates="cooldown")

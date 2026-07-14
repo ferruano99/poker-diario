@@ -39,6 +39,14 @@ export interface Habit {
   orden: number
 }
 
+export interface Cooldown {
+  rating: number | null
+  energy: number | null
+  bien: string
+  error: string
+  manana: string
+}
+
 export interface SessionOut {
   id: number
   fecha: string
@@ -46,6 +54,7 @@ export interface SessionOut {
   saved: boolean
   cool_saved: boolean
   habits: Habit[]
+  cooldown: Cooldown | null
 }
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api/v1'
@@ -141,7 +150,7 @@ export const api = {
   deleteSession(id: number): Promise<void> {
     return request<void>(`/sessions/${id}`, { method: 'DELETE' })
   },
-  addHabit(sessionId: number, tipo: HabitTipo, texto: string): Promise<Habit> {
+  addHabit(sessionId: number, tipo: SessionHabitTipo, texto: string): Promise<Habit> {
     return request<Habit>(`/sessions/${sessionId}/habits`, {
       method: 'POST',
       body: JSON.stringify({ tipo, texto }),
@@ -156,6 +165,12 @@ export const api = {
   deleteHabit(sessionId: number, habitId: number): Promise<void> {
     return request<void>(`/sessions/${sessionId}/habits/${habitId}`, {
       method: 'DELETE',
+    })
+  },
+  putCooldown(sessionId: number, cooldown: Cooldown): Promise<Cooldown> {
+    return request<Cooldown>(`/sessions/${sessionId}/cooldown`, {
+      method: 'PUT',
+      body: JSON.stringify(cooldown),
     })
   },
 }
