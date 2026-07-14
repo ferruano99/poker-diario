@@ -102,6 +102,15 @@ export default function WarmupPage() {
     deleteHabit.isPending ||
     saveSession.isPending
 
+  const mutationError = [
+    addHabit,
+    toggleHabit,
+    deleteHabit,
+    saveSession,
+    createSession,
+    deleteSession,
+  ].find((m) => m.isError)?.error
+
   const allHabits = session?.habits ?? []
   const done = allHabits.filter((h) => h.done).length
   const total = allHabits.length
@@ -114,7 +123,13 @@ export default function WarmupPage() {
           ‹
         </button>
         <span className="dlabel">{fmtDay(fecha)}</span>
-        <button className="today-btn" onClick={() => setDayOffset(0)}>
+        <button
+          className="today-btn"
+          onClick={() => {
+            setDayOffset(0)
+            setSessIdx(0)
+          }}
+        >
           Hoy
         </button>
         <button onClick={() => changeDay(1)} aria-label="Día siguiente">
@@ -126,6 +141,13 @@ export default function WarmupPage() {
       {error && (
         <p className="alert" role="alert">
           {error instanceof ApiError ? error.message : 'No se pudo cargar el warmup'}
+        </p>
+      )}
+      {mutationError && (
+        <p className="alert" role="alert">
+          {mutationError instanceof ApiError
+            ? mutationError.message
+            : 'No se pudo guardar el cambio'}
         </p>
       )}
 
