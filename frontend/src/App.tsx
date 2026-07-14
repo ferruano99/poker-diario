@@ -4,6 +4,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './auth/AuthContext'
 import Layout from './components/Layout'
 import AdminPage from './pages/AdminPage'
+import CooldownPage from './pages/CooldownPage'
 import LoginPage from './pages/LoginPage'
 import WarmupPage from './pages/WarmupPage'
 
@@ -41,6 +42,16 @@ export default function App() {
           <RequireAuth>
             <Layout>
               <WarmupPage />
+            </Layout>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/cooldown"
+        element={
+          <RequireAuth>
+            <Layout>
+              <CooldownPage />
             </Layout>
           </RequireAuth>
         }

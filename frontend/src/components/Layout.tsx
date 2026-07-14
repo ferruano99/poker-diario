@@ -12,6 +12,7 @@ interface NavLink {
 // Añadir aquí las vistas de siguientes slices (Dashboard, Cooldown, Mes…).
 const LINKS: NavLink[] = [
   { to: '/warmup', label: '🔥 Warmup' },
+  { to: '/cooldown', label: '❄️ Cooldown' },
   { to: '/admin', label: '🛠 Admin', adminOnly: true },
 ]
 

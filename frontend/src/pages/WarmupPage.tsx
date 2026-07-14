@@ -1,100 +1,36 @@
 import { useState, type FormEvent } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 
-import {
-  ApiError,
-  api,
-  type Habit,
-  type HabitTipo,
-  type SessionOut,
-} from '../lib/api'
+import DateNav from '../components/DateNav'
+import SessionBar from '../components/SessionBar'
+import { useDaySessions } from '../hooks/useDaySessions'
+import { ApiError, api, type Habit, type HabitTipo } from '../lib/api'
 
 const RING_C = 131.9 // circunferencia del anillo (r = 21)
 
-function dateStr(offset: number): string {
-  const d = new Date()
-  d.setDate(d.getDate() + offset)
-  const y = d.getFullYear()
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${y}-${m}-${day}`
-}
-
-function fmtDay(str: string): string {
-  const d = new Date(str + 'T12:00:00')
-  const base = d.toLocaleDateString('es-ES', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  })
-  if (str === dateStr(0)) return 'Hoy · ' + base
-  if (str === dateStr(-1)) return 'Ayer · ' + base
-  return d.toLocaleDateString('es-ES', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
-}
-
 export default function WarmupPage() {
-  const queryClient = useQueryClient()
-  const [dayOffset, setDayOffset] = useState(0)
-  const [sessIdx, setSessIdx] = useState(0)
-
-  const fecha = dateStr(dayOffset)
-  const sessionsKey = ['sessions', fecha]
-
-  const { data, isLoading, error } = useQuery({
-    queryKey: sessionsKey,
-    queryFn: () => api.getDaySessions(fecha),
-  })
-
-  const invalidate = () =>
-    queryClient.invalidateQueries({ queryKey: sessionsKey })
+  const day = useDaySessions()
+  const { session } = day
 
   const addHabit = useMutation({
     mutationFn: ({ sessionId, tipo, texto }: { sessionId: number; tipo: HabitTipo; texto: string }) =>
       api.addHabit(sessionId, tipo, texto),
-    onSuccess: invalidate,
+    onSuccess: day.invalidate,
   })
   const toggleHabit = useMutation({
     mutationFn: ({ sessionId, habitId, done }: { sessionId: number; habitId: number; done: boolean }) =>
       api.toggleHabit(sessionId, habitId, done),
-    onSuccess: invalidate,
+    onSuccess: day.invalidate,
   })
   const deleteHabit = useMutation({
     mutationFn: ({ sessionId, habitId }: { sessionId: number; habitId: number }) =>
       api.deleteHabit(sessionId, habitId),
-    onSuccess: invalidate,
+    onSuccess: day.invalidate,
   })
   const saveSession = useMutation({
     mutationFn: (sessionId: number) => api.saveSession(sessionId),
-    onSuccess: invalidate,
+    onSuccess: day.invalidate,
   })
-  const createSession = useMutation({
-    mutationFn: () => api.createSession(fecha),
-    onSuccess: (created) => {
-      setSessIdx(created.indice)
-      invalidate()
-    },
-  })
-  const deleteSession = useMutation({
-    mutationFn: (sessionId: number) => api.deleteSession(sessionId),
-    onSuccess: () => {
-      setSessIdx((i) => Math.max(0, i - 1))
-      invalidate()
-    },
-  })
-
-  function changeDay(delta: number): void {
-    setDayOffset((o) => o + delta)
-    setSessIdx(0)
-  }
-
-  const sessions = data ?? []
-  const idx = Math.min(sessIdx, Math.max(0, sessions.length - 1))
-  const session: SessionOut | undefined = sessions[idx]
 
   const mutating =
     addHabit.isPending ||
@@ -107,8 +43,8 @@ export default function WarmupPage() {
     toggleHabit,
     deleteHabit,
     saveSession,
-    createSession,
-    deleteSession,
+    day.createSession,
+    day.deleteSession,
   ].find((m) => m.isError)?.error
 
   const allHabits = session?.habits ?? []
@@ -118,29 +54,12 @@ export default function WarmupPage() {
 
   return (
     <div>
-      <div className="date-nav">
-        <button onClick={() => changeDay(-1)} aria-label="Día anterior">
-          ‹
-        </button>
-        <span className="dlabel">{fmtDay(fecha)}</span>
-        <button
-          className="today-btn"
-          onClick={() => {
-            setDayOffset(0)
-            setSessIdx(0)
-          }}
-        >
-          Hoy
-        </button>
-        <button onClick={() => changeDay(1)} aria-label="Día siguiente">
-          ›
-        </button>
-      </div>
+      <DateNav fecha={day.fecha} onChangeDay={day.changeDay} onToday={day.goToday} />
 
-      {isLoading && <p>Cargando…</p>}
-      {error && (
+      {day.isLoading && <p>Cargando…</p>}
+      {day.error && (
         <p className="alert" role="alert">
-          {error instanceof ApiError ? error.message : 'No se pudo cargar el warmup'}
+          {day.error instanceof ApiError ? day.error.message : 'No se pudo cargar el warmup'}
         </p>
       )}
       {mutationError && (
@@ -153,39 +72,15 @@ export default function WarmupPage() {
 
       {session && (
         <>
-          <div className="session-bar">
-            <span className="slabel">Sesión:</span>
-            {sessions.map((s, i) => (
-              <button
-                key={s.id}
-                className={`sess-btn ${i === idx ? 'active' : ''}`}
-                onClick={() => setSessIdx(i)}
-              >
-                Sesión {i + 1}
-              </button>
-            ))}
-            <button
-              className="sess-new-btn"
-              disabled={createSession.isPending}
-              onClick={() => createSession.mutate()}
-            >
-              ➕ Nueva sesión
-            </button>
-            {sessions.length > 1 && (
-              <button
-                className="sess-del-btn"
-                title="Borrar esta sesión"
-                disabled={deleteSession.isPending}
-                onClick={() => {
-                  if (window.confirm(`¿Borrar sesión ${idx + 1}? Se perderán sus datos.`)) {
-                    deleteSession.mutate(session.id)
-                  }
-                }}
-              >
-                ✕
-              </button>
-            )}
-          </div>
+          <SessionBar
+            sessions={day.sessions}
+            idx={day.idx}
+            onSelect={day.selectSession}
+            onCreate={() => day.createSession.mutate()}
+            onDelete={(id) => day.deleteSession.mutate(id)}
+            creating={day.createSession.isPending}
+            deleting={day.deleteSession.isPending}
+          />
 
           <div className="ring-wrap">
             <svg className="ring-svg" width="52" height="52" viewBox="0 0 52 52">
@@ -329,7 +224,7 @@ function HabitColumn({
           onChange={(e) => setTexto(e.target.value)}
           aria-label={`Añadir objetivo de ${tipo}`}
         />
-        <button className="btn btn-sm btn-p" type="submit">
+        <button className="btn btn-sm btn-p" type="submit" disabled={disabled}>
           +
         </button>
       </form>
