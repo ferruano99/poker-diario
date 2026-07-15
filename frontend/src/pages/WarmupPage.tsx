@@ -3,6 +3,7 @@ import { useMutation } from '@tanstack/react-query'
 
 import { useAuth } from '../auth/AuthContext'
 import DateNav from '../components/DateNav'
+import FraseCard from '../components/FraseCard'
 import SessionBar from '../components/SessionBar'
 import { useDaySessions } from '../hooks/useDaySessions'
 import { ApiError, api, type Habit, type HabitTipo } from '../lib/api'
@@ -153,6 +154,10 @@ export default function WarmupPage() {
             >
               💾 {session.saved ? 'Warmup guardado ✓' : 'Guardar warmup'}
             </button>
+          </div>
+
+          <div style={{ marginTop: 14 }}>
+            <FraseCard />
           </div>
         </>
       )}

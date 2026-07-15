@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 
 import { useAuth } from '../auth/AuthContext'
+import FraseBanner from '../components/FraseBanner'
 import { ApiError, api, type HistoryDay } from '../lib/api'
 import { dateStr } from '../lib/dates'
 import { avgRating, habitStats } from '../lib/history'
@@ -32,6 +33,8 @@ export default function DashboardPage() {
           <div className="st">{user?.streak} días seguidos</div>
         </div>
       )}
+
+      <FraseBanner />
 
       <div className="card">
         <div className="card-head">
