@@ -52,6 +52,11 @@ class User(Base):
         back_populates="user", cascade="all, delete-orphan"
     )
 
+    @property
+    def streak(self) -> int:
+        """Racha de días consecutivos con warmup guardado (spec §4: en settings)."""
+        return int(self.settings.get("streak", 0))
+
 
 class AuthIdentity(Base):
     __tablename__ = "auth_identities"

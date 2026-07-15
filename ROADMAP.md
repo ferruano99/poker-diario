@@ -72,7 +72,7 @@ Mismo patrón que el slice 3. Verificación: pytest + flujo manual.
 ```
 
 ## Slice 5 — Dashboard + Historial
-- [ ] Completado
+- [x] Completado
 
 ```
 Lee @spec.md (§5: /history) y las vistas Dashboard e Historial de

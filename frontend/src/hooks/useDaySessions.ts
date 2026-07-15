@@ -1,6 +1,6 @@
-import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
+import { useDayNav } from './DayNavContext'
 import { api, type SessionOut } from '../lib/api'
 import { dateStr } from '../lib/dates'
 
@@ -8,8 +8,7 @@ import { dateStr } from '../lib/dates'
 // selección de sesión, y las mutaciones de crear/borrar sesión del día.
 export function useDaySessions() {
   const queryClient = useQueryClient()
-  const [dayOffset, setDayOffset] = useState(0)
-  const [sessIdx, setSessIdx] = useState(0)
+  const { dayOffset, sessIdx, setDayOffset, setSessIdx } = useDayNav()
 
   const fecha = dateStr(dayOffset)
   const sessionsKey = ['sessions', fecha]

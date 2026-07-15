@@ -3,8 +3,11 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 
 import { useAuth } from './auth/AuthContext'
 import Layout from './components/Layout'
+import { DayNavProvider } from './hooks/DayNavContext'
 import AdminPage from './pages/AdminPage'
 import CooldownPage from './pages/CooldownPage'
+import DashboardPage from './pages/DashboardPage'
+import HistorialPage from './pages/HistorialPage'
 import LoginPage from './pages/LoginPage'
 import WarmupPage from './pages/WarmupPage'
 
@@ -34,8 +37,36 @@ function RequireAdmin({ children }: { children: ReactNode }) {
 
 export default function App() {
   return (
+    <DayNavProvider>
+      <AppRoutes />
+    </DayNavProvider>
+  )
+}
+
+function AppRoutes() {
+  return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route
+        path="/"
+        element={
+          <RequireAuth>
+            <Layout>
+              <DashboardPage />
+            </Layout>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/historial"
+        element={
+          <RequireAuth>
+            <Layout>
+              <HistorialPage />
+            </Layout>
+          </RequireAuth>
+        }
+      />
       <Route
         path="/warmup"
         element={
@@ -64,7 +95,7 @@ export default function App() {
           </RequireAdmin>
         }
       />
-      <Route path="*" element={<Navigate to="/warmup" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
 }

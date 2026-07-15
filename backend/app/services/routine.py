@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
@@ -79,6 +79,30 @@ def get_day_sessions(db: Session, user: User, fecha: date) -> list[SessionModel]
     return sessions
 
 
+def get_history_days(
+    db: Session, user: User, *, date_from: date | None, date_to: date | None
+) -> list[tuple[date, list[SessionModel]]]:
+    """Días con alguna sesión guardada (warmup o cooldown), más recientes primero.
+
+    Como renderHistDias() del legacy: solo días con `saved` o `cool_saved`;
+    cada día trae sus sesiones completas (hábitos + cooldown incluidos).
+    """
+    stmt = select(SessionModel).where(
+        SessionModel.user_id == user.id,
+        (SessionModel.saved.is_(True)) | (SessionModel.cool_saved.is_(True)),
+    )
+    if date_from is not None:
+        stmt = stmt.where(SessionModel.fecha >= date_from)
+    if date_to is not None:
+        stmt = stmt.where(SessionModel.fecha <= date_to)
+    sessions = db.scalars(stmt.order_by(SessionModel.fecha, SessionModel.indice)).all()
+
+    by_day: dict[date, list[SessionModel]] = {}
+    for session in sessions:
+        by_day.setdefault(session.fecha, []).append(session)
+    return sorted(by_day.items(), key=lambda kv: kv[0], reverse=True)
+
+
 def create_session(db: Session, user: User, fecha: date) -> SessionModel:
     """Añade una sesión más al día, con el siguiente índice libre."""
     max_idx = db.scalar(
@@ -97,9 +121,34 @@ def get_owned_session(db: Session, user: User, session_id: int) -> SessionModel 
     return session
 
 
-def update_session(db: Session, session: SessionModel, *, saved: bool | None) -> SessionModel:
+def _update_streak(user: User, fecha: date) -> None:
+    """Replica saveWarm() del legacy, pero para la fecha de la sesión guardada.
+
+    Reasigna `user.settings` entero (en vez de mutar el dict in-place) para que
+    SQLAlchemy detecte el cambio en la columna JSONB.
+    """
+    fecha_str = fecha.isoformat()
+    yesterday_str = (fecha - timedelta(days=1)).isoformat()
+    settings = dict(user.settings)
+    last_streak = settings.get("last_streak")
+    streak = settings.get("streak", 0)
+    if last_streak == yesterday_str or last_streak == fecha_str:
+        if last_streak != fecha_str:
+            streak += 1
+    else:
+        streak = 1
+    settings["last_streak"] = fecha_str
+    settings["streak"] = streak
+    user.settings = settings
+
+
+def update_session(
+    db: Session, user: User, session: SessionModel, *, saved: bool | None
+) -> SessionModel:
     if saved is not None:
         session.saved = saved
+        if saved:
+            _update_streak(user, session.fecha)
     db.flush()
     return session
 
