@@ -70,6 +70,18 @@ export interface MotivationalPhrase {
   frase: string
 }
 
+// ── Dashboard: PT4 y horas de estudio ──
+export interface Pt4Day {
+  fecha: string
+  horas: number
+  manos: number
+}
+
+export interface EstudioHoras {
+  fecha: string
+  horas: number | null
+}
+
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api/v1'
 
 const ACCESS_KEY = 'poker_access_token'
@@ -204,5 +216,30 @@ export const api = {
   },
   deletePhrase(id: number): Promise<void> {
     return request<void>(`/motivational-phrases/${id}`, { method: 'DELETE' })
+  },
+  listPt4(from?: string, to?: string): Promise<Pt4Day[]> {
+    const params = new URLSearchParams()
+    if (from) params.set('from', from)
+    if (to) params.set('to', to)
+    const qs = params.toString()
+    return request<Pt4Day[]>(`/pt4${qs ? `?${qs}` : ''}`)
+  },
+  importPt4(content: string): Promise<{ imported_days: number }> {
+    return request<{ imported_days: number }>('/pt4/import', {
+      method: 'POST',
+      body: JSON.stringify({ content }),
+    })
+  },
+  deletePt4Day(fecha: string): Promise<void> {
+    return request<void>(`/days/${fecha}/pt4`, { method: 'DELETE' })
+  },
+  getEstudioHoras(fecha: string): Promise<EstudioHoras> {
+    return request<EstudioHoras>(`/days/${fecha}/estudio-horas`)
+  },
+  putEstudioHoras(fecha: string, horas: number | null): Promise<EstudioHoras> {
+    return request<EstudioHoras>(`/days/${fecha}/estudio-horas`, {
+      method: 'PUT',
+      body: JSON.stringify({ horas }),
+    })
   },
 }
