@@ -56,6 +56,10 @@ Derivado del `defaultDB()` de la app actual:
 - **notes** (módulo Apuntes): id, user_id, titulo, contenido_md (markdown), created_at, updated_at, source (`manual` | `docx_import` | `trello_import`), external_ref (nullable; id de tarjeta de Trello para idempotencia)
 - **note_tags**: note_id, tag (texto normalizado). Filtrado por tag en el listado.
 - **motivational_phrases**: id, user_id, frase (text). Colección de frases motivacionales del usuario (se añaden desde Warmup); se muestra una por día (rotación determinista por hash de la fecha, igual que el legacy) en Warmup y en el Dashboard.
+- **weekly_blocks**: id, user_id, fecha (date), texto, done (bool). Franjas de la agenda semanal del Dashboard (ej. "20:00-22:00 volumen"); la agrupación por semana es solo de UI (semana = lunes de `fecha`), no se guarda una clave de semana en BD. Corresponde a `db.cal[weekKey][dayKey]` del legacy.
+- **rest_days**: id, user_id, fecha (date), único por (user_id, fecha). Día marcado como descanso en la agenda semanal (oculta los bloques de ese día). Corresponde a `db.descanso[dayKey]` del legacy — es un campo separado de `cal`, aunque ambos viven en el mismo widget del Dashboard.
+- **pt4**: id, user_id, fecha (date), horas (float), manos (int); único por (user_id, fecha). Horas jugadas y nº de manos de un día, importadas del report CSV de PT4 (columnas `fecha, manos, horas`) desde el Dashboard. Reimportar un día reemplaza sus totales. Corresponde a `db.pt4[fecha]` del legacy.
+- **estudio_horas**: id, user_id, fecha (date), horas (float); único por (user_id, fecha). Horas de estudio de un día (input manual del Dashboard). Corresponde a `db.estudio_horas[fecha]` del legacy.
 
 ## 5. API (prefijo /api/v1)
 
@@ -103,7 +107,9 @@ Las mismas siete de la app actual, más Apuntes: Dashboard, Warmup, Cooldown, Ob
 
 ## 9. Fuera del MVP (explícitamente)
 
-Imágenes en apuntes, colaboración/compartir entre usuarios, app móvil nativa, importación desde PT4/HM3, sincronización bidireccional con Trello, recuperación de contraseña por email (se añade al desplegar).
+Imágenes en apuntes, colaboración/compartir entre usuarios, app móvil nativa, importación desde HM3, sincronización bidireccional con Trello, recuperación de contraseña por email (se añade al desplegar).
+
+(La importación desde PT4 —CSV de horas/manos por día— sí está dentro: tabla `pt4`, importación desde el Dashboard. Ver §4.)
 
 ## 10. Criterios de verificación (lo que significa "hecho")
 
@@ -115,3 +121,11 @@ Imágenes en apuntes, colaboración/compartir entre usuarios, app móvil nativa,
 ## 11. Migración de mis datos actuales
 
 Script/endpoint que toma el export JSON del localStorage de la app legacy (estructura `defaultDB`: template, dias, mes, dirs, mejoras, streak) y lo mapea al esquema nuevo. El HTML legacy se conserva en `legacy/index.html` como referencia de UI y de lógica.
+
+Además de los campos de `defaultDB()`, el import también debe mapear estos campos ad-hoc (no están en `defaultDB()` pero existen en exports reales de usuarios que ya usaron esas funciones del legacy — confirmado en `legacy/mis-datos.json`):
+
+- `frases` (array de strings) → `motivational_phrases` (una fila por frase).
+- `cal` (`{weekKey: {dayKey: [bloques]}}`) → `weekly_blocks` (una fila por bloque, aplanando la clave de semana — solo se necesita `fecha`).
+- `descanso` (`{dayKey: true}`) → `rest_days` (una fila por día marcado).
+- `pt4` (`{fecha: {horas, manos}}`) → `pt4` (una fila por día).
+- `estudio_horas` (`{fecha: horas}`) → `estudio_horas` (una fila por día).

@@ -1,4 +1,5 @@
 from app.models.base import Base
+from app.models.dashboard import EstudioHoras, Pt4Day
 from app.models.mejora import Mejora
 from app.models.motivational import MotivationalPhrase
 from app.models.routine import (
@@ -26,4 +27,6 @@ __all__ = [
     "Cooldown",
     "Mejora",
     "MotivationalPhrase",
+    "Pt4Day",
+    "EstudioHoras",
 ]

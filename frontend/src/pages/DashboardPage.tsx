@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 
 import { useAuth } from '../auth/AuthContext'
 import FraseBanner from '../components/FraseBanner'
+import Pt4Card from '../components/Pt4Card'
 import { ApiError, api, type HistoryDay } from '../lib/api'
 import { dateStr } from '../lib/dates'
 import { avgRating, habitStats } from '../lib/history'
@@ -72,6 +73,10 @@ export default function DashboardPage() {
             })}
           </div>
         )}
+      </div>
+
+      <div style={{ marginTop: 14 }}>
+        <Pt4Card />
       </div>
     </div>
   )
