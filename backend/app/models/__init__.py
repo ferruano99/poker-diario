@@ -1,5 +1,6 @@
 from app.models.base import Base
 from app.models.mejora import Mejora
+from app.models.motivational import MotivationalPhrase
 from app.models.routine import (
     Cooldown,
     HabitTemplate,
@@ -24,4 +25,5 @@ __all__ = [
     "SessionHabitTipo",
     "Cooldown",
     "Mejora",
+    "MotivationalPhrase",
 ]

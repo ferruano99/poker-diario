@@ -64,6 +64,12 @@ export interface HistoryDay {
   sessions: SessionOut[]
 }
 
+// ── Frases motivacionales ──
+export interface MotivationalPhrase {
+  id: number
+  frase: string
+}
+
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000/api/v1'
 
 const ACCESS_KEY = 'poker_access_token'
@@ -186,5 +192,17 @@ export const api = {
     if (to) params.set('to', to)
     const qs = params.toString()
     return request<HistoryDay[]>(`/history${qs ? `?${qs}` : ''}`)
+  },
+  listPhrases(): Promise<MotivationalPhrase[]> {
+    return request<MotivationalPhrase[]>('/motivational-phrases')
+  },
+  addPhrase(frase: string): Promise<MotivationalPhrase> {
+    return request<MotivationalPhrase>('/motivational-phrases', {
+      method: 'POST',
+      body: JSON.stringify({ frase }),
+    })
+  },
+  deletePhrase(id: number): Promise<void> {
+    return request<void>(`/motivational-phrases/${id}`, { method: 'DELETE' })
   },
 }

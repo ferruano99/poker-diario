@@ -55,6 +55,7 @@ Derivado del `defaultDB()` de la app actual:
 - **streaks**: guardado en users.settings (streak, last_streak) o tabla propia si crece.
 - **notes** (módulo Apuntes): id, user_id, titulo, contenido_md (markdown), created_at, updated_at, source (`manual` | `docx_import` | `trello_import`), external_ref (nullable; id de tarjeta de Trello para idempotencia)
 - **note_tags**: note_id, tag (texto normalizado). Filtrado por tag en el listado.
+- **motivational_phrases**: id, user_id, frase (text). Colección de frases motivacionales del usuario (se añaden desde Warmup); se muestra una por día (rotación determinista por hash de la fecha, igual que el legacy) en Warmup y en el Dashboard.
 
 ## 5. API (prefijo /api/v1)
 
@@ -65,6 +66,7 @@ Derivado del `defaultDB()` de la app actual:
 - **Dirección:** GET/PUT /direction
 - **Mejoras:** GET /mejoras, POST /mejoras, PATCH /mejoras/{id} (archivar), DELETE
 - **Historial:** GET /history?from=&to= (agregado para la vista historial)
+- **Frases motivacionales:** GET /motivational-phrases, POST /motivational-phrases, DELETE /motivational-phrases/{id}
 - **Apuntes:** CRUD /notes; GET /notes?tag=&q= (búsqueda simple por título/contenido)
 - **Import:** POST /notes/import/docx (multipart), POST /notes/import/trello/api (board_id), POST /notes/import/trello/file (JSON de export de Trello); todos devuelven previsualización + confirmación en segundo paso
 - **Export:** POST /notes/export/trello (API real), GET /notes/export/file?format=csv|json, GET /notes/{id}/export/docx, GET /notes/export/docx?tag=&ids=
