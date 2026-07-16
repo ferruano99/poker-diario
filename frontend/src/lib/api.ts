@@ -70,6 +70,15 @@ export interface MotivationalPhrase {
   frase: string
 }
 
+// ── Mejoras ──
+export interface Mejora {
+  id: number
+  texto: string
+  fecha: string
+  archived: boolean
+  from_cooldown: boolean
+}
+
 // ── Dashboard: PT4 y horas de estudio ──
 export interface Pt4Day {
   fecha: string
@@ -216,6 +225,25 @@ export const api = {
   },
   deletePhrase(id: number): Promise<void> {
     return request<void>(`/motivational-phrases/${id}`, { method: 'DELETE' })
+  },
+  listMejoras(archived?: boolean): Promise<Mejora[]> {
+    const qs = archived === undefined ? '' : `?archived=${archived}`
+    return request<Mejora[]>(`/mejoras${qs}`)
+  },
+  addMejora(texto: string, fecha: string): Promise<Mejora> {
+    return request<Mejora>('/mejoras', {
+      method: 'POST',
+      body: JSON.stringify({ texto, fecha }),
+    })
+  },
+  setMejoraArchived(id: number, archived: boolean): Promise<Mejora> {
+    return request<Mejora>(`/mejoras/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ archived }),
+    })
+  },
+  deleteMejora(id: number): Promise<void> {
+    return request<void>(`/mejoras/${id}`, { method: 'DELETE' })
   },
   listPt4(from?: string, to?: string): Promise<Pt4Day[]> {
     const params = new URLSearchParams()
