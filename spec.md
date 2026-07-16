@@ -71,6 +71,7 @@ Derivado del `defaultDB()` de la app actual:
 - **Dirección:** GET /direction (items + porqué global); POST /direction/items, DELETE /direction/items/{id} — como `addDir()`/`delDir()` del legacy, cada ítem se persiste al momento, no hay un "guardar" para la lista; PUT /direction/save (guarda el porqué global y registra un snapshot — el `saveDirs()` del legacy); GET /direction/snapshots (alimenta la pestaña Dirección del Historial)
 - **Mejoras:** GET /mejoras?archived=, POST /mejoras, PATCH /mejoras/{id} (archivar), DELETE
 - **Ajustes:** GET/PUT /me/settings — `users.settings` (modo oscuro, `dir_porque`, alertas de mes descartadas). El PUT es un **merge por claves**: la columna la comparten claves que escribe el servidor (`streak`, `last_streak`), que no son escribibles desde la API. Sin `require_feature`: los ajustes de cuenta los tiene cualquier plan.
+- **Backup:** GET /me/export — todos los datos del usuario (plantilla, sesiones, meses, dirección + snapshots, mejoras, frases, PT4, horas de estudio, ajustes). Es el `exportData()` del legacy, pero con la forma del esquema nuevo, no la de `defaultDB()` — no es el formato que acepta `POST /import/legacy` (§11), es una copia de seguridad para el propio usuario. Sin `require_feature`.
 - **Horas de estudio:** GET /estudio-horas?from=&to= (rango; la vista Mes lo acumula), GET/PUT /days/{fecha}/estudio-horas
 - **Historial:** GET /history?from=&to= (agregado para la vista historial)
 - **Frases motivacionales:** GET /motivational-phrases, POST /motivational-phrases, DELETE /motivational-phrases/{id}

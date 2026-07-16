@@ -44,6 +44,8 @@ class DirectionSnapshotItem(BaseModel):
 
 
 class DirectionSnapshotOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     fecha: date
     items: list[DirectionSnapshotItem]
     porque: str

@@ -103,6 +103,17 @@ def get_history_days(
     return sorted(by_day.items(), key=lambda kv: kv[0], reverse=True)
 
 
+def list_all_sessions(db: Session, user: User) -> list[SessionModel]:
+    """Todas las sesiones del usuario, guardadas o no — para el backup de /me/export."""
+    return list(
+        db.scalars(
+            select(SessionModel)
+            .where(SessionModel.user_id == user.id)
+            .order_by(SessionModel.fecha, SessionModel.indice)
+        ).all()
+    )
+
+
 def create_session(db: Session, user: User, fecha: date) -> SessionModel:
     """Añade una sesión más al día, con el siguiente índice libre."""
     max_idx = db.scalar(

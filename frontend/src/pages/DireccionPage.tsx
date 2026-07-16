@@ -157,7 +157,7 @@ export default function DireccionPage() {
                 style={{
                   fontSize: 11,
                   fontWeight: 600,
-                  color: '#6b7280',
+                  color: 'var(--muted)',
                   whiteSpace: 'nowrap',
                 }}
               >
@@ -165,17 +165,9 @@ export default function DireccionPage() {
               </label>
               <input
                 type="date"
+                className="dir-fecha-objetivo"
                 value={fechaObjetivo}
                 onChange={(e) => setFechaObjetivo(e.target.value)}
-                style={{
-                  border: '1px solid var(--border)',
-                  borderRadius: 8,
-                  padding: '6px 10px',
-                  fontSize: 13,
-                  fontFamily: 'inherit',
-                  background: '#fafafa',
-                  flex: 1,
-                }}
               />
             </div>
             <button

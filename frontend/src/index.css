@@ -214,9 +214,10 @@ input {
   line-height: 1;
 }
 
+/* Sin text-transform: capitalize — capitalizaría también "de" ("15 De
+   Julio"). fmtDay() ya devuelve el texto con la mayúscula correcta. */
 .dlabel {
   font-weight: 700;
-  text-transform: capitalize;
 }
 
 .today-btn {
@@ -828,6 +829,16 @@ input {
   background: var(--surface);
 }
 
+.dir-fecha-objetivo {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-family: inherit;
+  background: #fafafa;
+  flex: 1;
+}
+
 .dir-fecha-badge {
   display: inline-flex;
   align-items: center;
@@ -1102,10 +1113,12 @@ input {
   flex: 1;
 }
 
+/* Sin text-transform: capitalize — capitalizaría también "de" ("15 De
+   Julio"). fmtDay() ya devuelve el texto en el capitalizado correcto
+   (el legacy tampoco lo lleva en esta clase). */
 .hdd-label {
   font-size: 13px;
   font-weight: 700;
-  text-transform: capitalize;
 }
 
 .hdd-sub {
@@ -1577,3 +1590,305 @@ input {
 .pt4-estudio-row .btn {
   margin-left: auto;
 }
+
+/* ── Config: toggle de modo oscuro ── */
+.dm-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dm-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dm-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.dm-toggle {
+  position: relative;
+  width: 48px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 13px;
+  border: none;
+  background: #e5e7eb;
+  transition: background 0.2s;
+  padding: 0;
+}
+
+.dm-toggle.on {
+  background: var(--primary);
+}
+
+.dm-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: white;
+  transition: transform 0.2s;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.dm-toggle.on .dm-thumb {
+  transform: translateX(22px);
+}
+
+/* ── Modo oscuro ──
+   Toggle: clase `dark` en <body>, aplicada por useDarkMode() desde
+   users.settings.dark_mode. Las variables base cubren la mayor parte del
+   chrome de la app (nav, tarjetas, inputs, botones ya usan var(--...)).
+   Lo que sigue son los sitios con color literal, portados del `body.dark`
+   del legacy. `color-scheme: dark` hace que los inputs nativos sin fondo
+   propio (textareas simples, <input type=date>) ya salgan oscuros solos. */
+body.dark {
+  --bg: #0f1117;
+  --surface: #1a1d2e;
+  --border: #2a2e4a;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  color-scheme: dark;
+}
+
+body.dark .card-head {
+  background: #1e2138;
+}
+
+body.dark .empty {
+  color: #4b5563;
+}
+
+/* Inputs con fondo propio (no heredan de color-scheme) */
+body.dark .num-field input,
+body.dark .month-nums input,
+body.dark .dir-add input,
+body.dark .dir-add textarea,
+body.dark .modal-body textarea,
+body.dark input[type='date'] {
+  background: #131626;
+  border-color: #2a2e4a;
+  color: #e2e8f0;
+}
+
+body.dark input::placeholder,
+body.dark textarea::placeholder {
+  color: #4b5563;
+}
+
+/* Streak banner */
+body.dark .streak-banner {
+  background: linear-gradient(135deg, #2a2000, #3a2e00);
+  border-color: #4a3a00;
+}
+
+body.dark .streak-banner .st {
+  color: #fbbf24;
+}
+
+/* Frase motivadora */
+body.dark .frase-banner {
+  background: linear-gradient(135deg, #1e1b4b, #052e16);
+  border-color: #3730a3;
+}
+
+body.dark .frase-banner .fb-text {
+  color: #d1d5db;
+}
+
+/* Badges */
+body.dark .badge-green {
+  background: #0d2a1a;
+  color: #4ade80;
+}
+
+body.dark .badge-yellow {
+  background: #2a2000;
+  color: #fbbf24;
+}
+
+body.dark .badge-red {
+  background: #2a0d0d;
+  color: #f87171;
+}
+
+body.dark .badge-blue {
+  background: #0d1f3d;
+  color: #93c5fd;
+}
+
+body.dark .badge-purple {
+  background: #1a1250;
+  color: #c4b5fd;
+}
+
+body.dark .hist-check-item.ok {
+  background: #0d2a1a;
+  border-color: #1a4a2a;
+  color: #4ade80;
+}
+
+body.dark .week-day.today {
+  background: #1e2250;
+}
+
+/* Mejoras */
+body.dark .mejora-item {
+  background: #2a2510;
+  border-color: #4a3a10;
+}
+
+body.dark .mejora-item .mi-text {
+  color: #fbbf24;
+}
+
+body.dark .mejora-item .mi-src {
+  color: #d97706;
+}
+
+body.dark .mejora-item .mi-archive {
+  background: #1a1d2e;
+  border-color: #4a3a10;
+  color: #fbbf24;
+}
+
+body.dark .mejora-item .mi-archive:hover {
+  background: #2a2510;
+}
+
+/* Info boxes */
+body.dark .def-box {
+  background: #171b30;
+  border-color: #2a2e4a;
+  color: #cbd5e1;
+}
+
+body.dark .def-box.obj {
+  background: #0f1f3d;
+  border-color: #1e3a6e;
+  color: #93c5fd;
+}
+
+body.dark .def-box.dir {
+  background: #1a0f2e;
+  border-color: #3d1a6e;
+  color: #c4b5fd;
+}
+
+/* Mes */
+body.dark .month-nav {
+  background: #1a1d2e;
+  border-color: #2a2e4a;
+}
+
+body.dark .month-nav button {
+  background: #252840;
+  color: #e2e8f0;
+}
+
+body.dark .month-nav button:hover {
+  background: #2d3150;
+}
+
+body.dark .month-acc {
+  background: #14163a;
+  border-color: #2d2f6e;
+}
+
+body.dark .month-acc-sep {
+  background: #2d2f6e;
+}
+
+body.dark .review-banner {
+  background: linear-gradient(135deg, #2a2000, #3a2e00);
+  border-color: #4a3a00;
+}
+
+body.dark .review-banner h3 {
+  color: #fbbf24;
+}
+
+body.dark .review-banner p {
+  color: #d97706;
+}
+
+body.dark .month-alert.ok {
+  background: linear-gradient(135deg, #0d2a1a, #0f3d24);
+  border-color: #1a5a35;
+}
+
+body.dark .month-alert.ok .ma-title {
+  color: #4ade80;
+}
+
+body.dark .month-alert.ok .ma-sub {
+  color: #86efac;
+}
+
+body.dark .month-alert.info {
+  background: linear-gradient(135deg, #0d1f3d, #0f2a52);
+  border-color: #1e3a6e;
+}
+
+body.dark .month-alert.info .ma-title {
+  color: #93c5fd;
+}
+
+body.dark .month-alert.info .ma-sub {
+  color: #bfdbfe;
+}
+
+/* Dirección */
+body.dark .dir-card {
+  border-color: #3a2a4a;
+}
+
+body.dark .dir-card-head {
+  background: #1e1530;
+}
+
+body.dark .dir-card-body {
+  background: #1a1d2e;
+}
+
+body.dark .dir-item {
+  background: #1e2138;
+  border-color: #2a2e4a;
+}
+
+body.dark .dir-item .dwhy {
+  color: #94a3b8;
+}
+
+body.dark .dir-snapshot {
+  border-color: #2d1f4a;
+  background: #1a1530;
+}
+
+body.dark .dir-snapshot .ds-rec {
+  color: #c4b5fd;
+}
+
+/* Historial: meses */
+body.dark .prog-bar-wrap {
+  background: #252840;
+}
+
+/* Modal */
+body.dark .modal-ov {
+  background: rgba(0, 0, 0, 0.75);
+}
+
+body.dark .modal-head,
+body.dark .modal-foot {
+  background: #1e2138;
+}
+
+/* Toast (ya es oscuro en claro; en dark queda igual de bien) */

@@ -7,6 +7,7 @@ import { DayNavProvider } from './hooks/DayNavContext'
 import AdminPage from './pages/AdminPage'
 import CooldownPage from './pages/CooldownPage'
 import DashboardPage from './pages/DashboardPage'
+import ConfigPage from './pages/ConfigPage'
 import HistorialPage from './pages/HistorialPage'
 import DireccionPage from './pages/DireccionPage'
 import LoginPage from './pages/LoginPage'
@@ -105,6 +106,16 @@ function AppRoutes() {
           <RequireAuth>
             <Layout>
               <CooldownPage />
+            </Layout>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/config"
+        element={
+          <RequireAuth>
+            <Layout>
+              <ConfigPage />
             </Layout>
           </RequireAuth>
         }

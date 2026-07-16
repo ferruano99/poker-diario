@@ -312,6 +312,9 @@ export const api = {
       body: JSON.stringify(patch),
     })
   },
+  exportBackup(): Promise<Record<string, unknown>> {
+    return request<Record<string, unknown>>('/me/export')
+  },
   listEstudioHoras(from?: string, to?: string): Promise<EstudioHoras[]> {
     const params = new URLSearchParams()
     if (from) params.set('from', from)
