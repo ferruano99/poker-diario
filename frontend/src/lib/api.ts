@@ -108,6 +108,33 @@ export interface UserSettings {
   dismissed_month_alerts: string[]
 }
 
+// ── Dirección ──
+export interface DirectionItem {
+  id: number
+  texto: string
+  porque: string
+  fecha_objetivo: string | null
+  fecha: string
+}
+
+export interface DirectionOut {
+  items: DirectionItem[]
+  porque: string
+}
+
+export interface DirectionSnapshotItem {
+  texto: string
+  porque: string
+  fecha_objetivo: string | null
+  fecha: string
+}
+
+export interface DirectionSnapshot {
+  fecha: string
+  items: DirectionSnapshotItem[]
+  porque: string
+}
+
 // ── Mejoras ──
 export interface Mejora {
   id: number
@@ -291,6 +318,31 @@ export const api = {
     if (to) params.set('to', to)
     const qs = params.toString()
     return request<EstudioHoras[]>(`/estudio-horas${qs ? `?${qs}` : ''}`)
+  },
+  getDirection(): Promise<DirectionOut> {
+    return request<DirectionOut>('/direction')
+  },
+  addDirectionItem(
+    texto: string,
+    porque: string,
+    fecha_objetivo: string | null,
+  ): Promise<DirectionItem> {
+    return request<DirectionItem>('/direction/items', {
+      method: 'POST',
+      body: JSON.stringify({ texto, porque, fecha_objetivo }),
+    })
+  },
+  deleteDirectionItem(id: number): Promise<void> {
+    return request<void>(`/direction/items/${id}`, { method: 'DELETE' })
+  },
+  saveDirection(porque: string): Promise<DirectionOut> {
+    return request<DirectionOut>('/direction/save', {
+      method: 'PUT',
+      body: JSON.stringify({ porque }),
+    })
+  },
+  listDirectionSnapshots(): Promise<DirectionSnapshot[]> {
+    return request<DirectionSnapshot[]>('/direction/snapshots')
   },
   listMejoras(archived?: boolean): Promise<Mejora[]> {
     const qs = archived === undefined ? '' : `?archived=${archived}`

@@ -4,6 +4,7 @@ from app.api.v1 import (
     admin,
     auth,
     dashboard,
+    direction,
     health,
     me,
     mejoras,
@@ -22,3 +23,4 @@ api_router.include_router(dashboard.router)
 api_router.include_router(mejoras.router)
 api_router.include_router(months.router)
 api_router.include_router(me.router)
+api_router.include_router(direction.router)

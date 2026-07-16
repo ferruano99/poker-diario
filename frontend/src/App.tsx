@@ -8,6 +8,7 @@ import AdminPage from './pages/AdminPage'
 import CooldownPage from './pages/CooldownPage'
 import DashboardPage from './pages/DashboardPage'
 import HistorialPage from './pages/HistorialPage'
+import DireccionPage from './pages/DireccionPage'
 import LoginPage from './pages/LoginPage'
 import MesPage from './pages/MesPage'
 import WarmupPage from './pages/WarmupPage'
@@ -64,6 +65,16 @@ function AppRoutes() {
           <RequireAuth>
             <Layout>
               <MesPage />
+            </Layout>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/direccion"
+        element={
+          <RequireAuth>
+            <Layout>
+              <DireccionPage />
             </Layout>
           </RequireAuth>
         }
