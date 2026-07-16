@@ -168,3 +168,36 @@ def test_estudio_horas_isolation(client: TestClient, make_user: MakeUser) -> Non
     )
     got = client.get("/api/v1/days/2026-07-10/estudio-horas", headers=_auth(token_b))
     assert got.json()["horas"] is None
+
+
+def test_estudio_horas_range(client: TestClient, make_user: MakeUser) -> None:
+    """Rango que usa la vista Mes para acumular las horas del mes."""
+    _u, token = make_user()
+    for fecha, horas in [
+        ("2026-06-30", 1.0),  # mes anterior: fuera
+        ("2026-07-01", 2.0),
+        ("2026-07-15", 3.5),
+        ("2026-08-01", 9.0),  # mes siguiente: fuera
+    ]:
+        client.put(
+            f"/api/v1/days/{fecha}/estudio-horas",
+            json={"horas": horas},
+            headers=_auth(token),
+        )
+
+    rows = client.get(
+        "/api/v1/estudio-horas?from=2026-07-01&to=2026-07-31", headers=_auth(token)
+    ).json()
+    assert [(r["fecha"], r["horas"]) for r in rows] == [
+        ("2026-07-01", 2.0),
+        ("2026-07-15", 3.5),
+    ]
+
+
+def test_estudio_horas_range_isolation(client: TestClient, make_user: MakeUser) -> None:
+    _a, token_a = make_user()
+    _b, token_b = make_user()
+    client.put(
+        "/api/v1/days/2026-07-10/estudio-horas", json={"horas": 4.0}, headers=_auth(token_a)
+    )
+    assert client.get("/api/v1/estudio-horas", headers=_auth(token_b)).json() == []

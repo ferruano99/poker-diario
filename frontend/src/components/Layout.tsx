@@ -9,11 +9,12 @@ interface NavLink {
   adminOnly?: boolean
 }
 
-// Añadir aquí las vistas de siguientes slices (Mes, Dirección, Apuntes, Config…).
+// Añadir aquí las vistas de siguientes slices (Dirección, Apuntes, Config…).
 const LINKS: NavLink[] = [
   { to: '/', label: '📊 Dashboard' },
   { to: '/warmup', label: '🔥 Warmup' },
   { to: '/cooldown', label: '❄️ Cooldown' },
+  { to: '/mes', label: '🎯 Mes' },
   { to: '/historial', label: '📋 Historial' },
   { to: '/admin', label: '🛠 Admin', adminOnly: true },
 ]

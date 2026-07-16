@@ -393,6 +393,338 @@ input {
   margin-bottom: 14px;
 }
 
+/* ── Toast ── */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1a1a2e;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+  z-index: 200;
+}
+
+.toast.show {
+  opacity: 1;
+}
+
+/* ── Mes (objetivos del mes) ── */
+.month-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 14px;
+}
+
+.month-nav button {
+  background: #f3f4f6;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 14px;
+  cursor: pointer;
+  color: #374151;
+  font-weight: 700;
+}
+
+.month-nav button:hover {
+  background: #e5e7eb;
+}
+
+/* Sin text-transform: capitalize — capitalizaría también "de" ("Julio De
+   2026"). La primera letra ya la pone capitalize() en JS, como el legacy. */
+.month-nav .mlabel {
+  font-size: 13px;
+  font-weight: 700;
+  flex: 1;
+  text-align: center;
+}
+
+.month-nums {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+@media (min-width: 900px) {
+  .month-nums {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.num-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.num-field label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.num-field input {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  background: #fafafa;
+  text-align: center;
+}
+
+.num-field input:focus {
+  outline: none;
+  border-color: var(--primary);
+  background: var(--surface);
+}
+
+.def-box.obj {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1e40af;
+}
+
+/* Acumulado del mes (PT4 + estudio) */
+.month-acc {
+  background: #eff0ff;
+  border: 1px solid #c7d2fe;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+
+.month-acc-title {
+  font-size: 10px;
+  font-weight: 700;
+  color: #4338ca;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 10px;
+}
+
+.month-acc-row {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.month-acc-cell {
+  text-align: center;
+  min-width: 58px;
+}
+
+.month-acc-num {
+  font-size: 22px;
+  font-weight: 800;
+  color: #4338ca;
+  line-height: 1;
+}
+
+.month-acc-unit {
+  font-size: 11px;
+}
+
+.month-acc-label {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.month-acc-pct {
+  font-size: 11px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.month-acc-sep {
+  width: 1px;
+  background: #c7d2fe;
+  align-self: stretch;
+  min-height: 40px;
+}
+
+/* Banner "el mes ha terminado, toca revisión" */
+.review-banner {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  border: 1px solid #fcd34d;
+  border-radius: 10px;
+  padding: 13px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.review-banner .ri {
+  font-size: 22px;
+}
+
+.review-banner h3 {
+  font-size: 13px;
+  font-weight: 700;
+  color: #78350f;
+}
+
+.review-banner p {
+  font-size: 11px;
+  color: #92400e;
+  margin-top: 2px;
+}
+
+/* Alerta de fin de mes (Dashboard) */
+.month-alert {
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.month-alert .ma-icon {
+  font-size: 26px;
+  flex-shrink: 0;
+}
+
+.month-alert .ma-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.month-alert .ma-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.month-alert .ma-sub {
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.month-alert .ma-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.month-alert.ok {
+  background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+  border: 1.5px solid #6ee7b7;
+}
+
+.month-alert.ok .ma-title {
+  color: #065f46;
+}
+
+.month-alert.ok .ma-sub {
+  color: #047857;
+}
+
+.month-alert.info {
+  background: linear-gradient(135deg, #eff6ff, #dbeafe);
+  border: 1.5px solid #93c5fd;
+}
+
+.month-alert.info .ma-title {
+  color: #1e40af;
+}
+
+.month-alert.info .ma-sub {
+  color: #1d4ed8;
+}
+
+/* ── Modal ── */
+.modal-ov {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal {
+  background: var(--surface);
+  border-radius: 14px;
+  width: 500px;
+  max-width: 95vw;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.modal-head {
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-head h3 {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.modal-head p {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.modal-body {
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-body label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  display: block;
+  margin-bottom: 5px;
+}
+
+.modal-body textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.modal-body textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.modal-foot {
+  padding: 12px 22px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
 /* ── Mejoras (tarjeta "A mejorar" del Dashboard) ── */
 .mejora-item {
   display: flex;

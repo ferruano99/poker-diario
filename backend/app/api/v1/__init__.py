@@ -1,6 +1,16 @@
 from fastapi import APIRouter
 
-from app.api.v1 import admin, auth, dashboard, health, mejoras, motivational, routine
+from app.api.v1 import (
+    admin,
+    auth,
+    dashboard,
+    health,
+    me,
+    mejoras,
+    months,
+    motivational,
+    routine,
+)
 
 api_router = APIRouter()
 api_router.include_router(health.router)
@@ -10,3 +20,5 @@ api_router.include_router(routine.router)
 api_router.include_router(motivational.router)
 api_router.include_router(dashboard.router)
 api_router.include_router(mejoras.router)
+api_router.include_router(months.router)
+api_router.include_router(me.router)

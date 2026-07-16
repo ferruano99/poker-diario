@@ -67,9 +67,11 @@ Derivado del `defaultDB()` de la app actual:
 - **Auth:** POST /auth/register, POST /auth/login, POST /auth/refresh
 - **Templates:** GET/PUT /templates
 - **Sesiones:** GET /days/{fecha}/sessions, POST /days/{fecha}/sessions, PATCH /sessions/{id}, DELETE /sessions/{id}; POST /sessions/{id}/habits, PATCH /sessions/{id}/habits/{hid}, DELETE /sessions/{id}/habits/{hid}; PUT /sessions/{id}/cooldown
-- **Mes:** GET/PUT /months/{YYYY-MM}
+- **Mes:** GET/PUT /months/{YYYY-MM} (GET de un mes inexistente devuelve uno vacío, no 404 — como `getMonthData()` del legacy, que lo crea al vuelo al navegar); GET /months?saved_only= (listado para el Historial)
 - **Dirección:** GET/PUT /direction
-- **Mejoras:** GET /mejoras, POST /mejoras, PATCH /mejoras/{id} (archivar), DELETE
+- **Mejoras:** GET /mejoras?archived=, POST /mejoras, PATCH /mejoras/{id} (archivar), DELETE
+- **Ajustes:** GET/PUT /me/settings — `users.settings` (modo oscuro, `dir_porque`, alertas de mes descartadas). El PUT es un **merge por claves**: la columna la comparten claves que escribe el servidor (`streak`, `last_streak`), que no son escribibles desde la API. Sin `require_feature`: los ajustes de cuenta los tiene cualquier plan.
+- **Horas de estudio:** GET /estudio-horas?from=&to= (rango; la vista Mes lo acumula), GET/PUT /days/{fecha}/estudio-horas
 - **Historial:** GET /history?from=&to= (agregado para la vista historial)
 - **Frases motivacionales:** GET /motivational-phrases, POST /motivational-phrases, DELETE /motivational-phrases/{id}
 - **Apuntes:** CRUD /notes; GET /notes?tag=&q= (búsqueda simple por título/contenido)

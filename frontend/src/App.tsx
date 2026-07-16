@@ -9,6 +9,7 @@ import CooldownPage from './pages/CooldownPage'
 import DashboardPage from './pages/DashboardPage'
 import HistorialPage from './pages/HistorialPage'
 import LoginPage from './pages/LoginPage'
+import MesPage from './pages/MesPage'
 import WarmupPage from './pages/WarmupPage'
 
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -53,6 +54,16 @@ function AppRoutes() {
           <RequireAuth>
             <Layout>
               <DashboardPage />
+            </Layout>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/mes"
+        element={
+          <RequireAuth>
+            <Layout>
+              <MesPage />
             </Layout>
           </RequireAuth>
         }

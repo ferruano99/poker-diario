@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '../auth/AuthContext'
 import FraseBanner from '../components/FraseBanner'
 import MejorasCard from '../components/MejorasCard'
+import MonthEndAlert from '../components/MonthEndAlert'
 import Pt4Card from '../components/Pt4Card'
 import { ApiError, api, type HistoryDay } from '../lib/api'
 import { dateStr } from '../lib/dates'
@@ -35,6 +36,8 @@ export default function DashboardPage() {
           <div className="st">{user?.streak} días seguidos</div>
         </div>
       )}
+
+      <MonthEndAlert />
 
       <FraseBanner />
 

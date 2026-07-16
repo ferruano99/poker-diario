@@ -70,6 +70,44 @@ export interface MotivationalPhrase {
   frase: string
 }
 
+// ── Objetivos del mes ──
+export interface MonthItem {
+  texto: string
+  done: boolean
+}
+
+export interface MonthReview {
+  fecha: string
+  bien: string
+  fallo: string
+  ajuste: string
+  celebrar: string
+}
+
+export interface MonthData {
+  hvol: number | null
+  hest: number | null
+  hvol_real: number | null
+  hest_real: number | null
+  manos_obj: number | null
+  topics: MonthItem[]
+  rutina: MonthItem[]
+  saved: boolean
+  revisiones: MonthReview[]
+}
+
+export interface MonthOut {
+  mes: string
+  datos: MonthData
+}
+
+// ── Ajustes del usuario ──
+export interface UserSettings {
+  dark_mode: boolean
+  dir_porque: string
+  dismissed_month_alerts: string[]
+}
+
 // ── Mejoras ──
 export interface Mejora {
   id: number
@@ -225,6 +263,34 @@ export const api = {
   },
   deletePhrase(id: number): Promise<void> {
     return request<void>(`/motivational-phrases/${id}`, { method: 'DELETE' })
+  },
+  getMonth(mes: string): Promise<MonthOut> {
+    return request<MonthOut>(`/months/${mes}`)
+  },
+  putMonth(mes: string, datos: MonthData): Promise<MonthOut> {
+    return request<MonthOut>(`/months/${mes}`, {
+      method: 'PUT',
+      body: JSON.stringify(datos),
+    })
+  },
+  listMonths(savedOnly = false): Promise<MonthOut[]> {
+    return request<MonthOut[]>(`/months${savedOnly ? '?saved_only=true' : ''}`)
+  },
+  getSettings(): Promise<UserSettings> {
+    return request<UserSettings>('/me/settings')
+  },
+  putSettings(patch: Partial<UserSettings>): Promise<UserSettings> {
+    return request<UserSettings>('/me/settings', {
+      method: 'PUT',
+      body: JSON.stringify(patch),
+    })
+  },
+  listEstudioHoras(from?: string, to?: string): Promise<EstudioHoras[]> {
+    const params = new URLSearchParams()
+    if (from) params.set('from', from)
+    if (to) params.set('to', to)
+    const qs = params.toString()
+    return request<EstudioHoras[]>(`/estudio-horas${qs ? `?${qs}` : ''}`)
   },
   listMejoras(archived?: boolean): Promise<Mejora[]> {
     const qs = archived === undefined ? '' : `?archived=${archived}`
