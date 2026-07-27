@@ -51,6 +51,17 @@ def delete_pt4_day(fecha: date, user: RoutineUser, db: DbSession) -> None:
 
 
 # ── Horas de estudio ──
+@router.get("/estudio-horas", response_model=list[EstudioHorasOut])
+def list_estudio_horas(
+    user: RoutineUser,
+    db: DbSession,
+    date_from: Annotated[date | None, Query(alias="from")] = None,
+    date_to: Annotated[date | None, Query(alias="to")] = None,
+) -> list[EstudioHorasOut]:
+    rows = svc.list_estudio_horas(db, user, date_from=date_from, date_to=date_to)
+    return [EstudioHorasOut(fecha=r.fecha, horas=r.horas) for r in rows]
+
+
 @router.get("/days/{fecha}/estudio-horas", response_model=EstudioHorasOut)
 def get_estudio_horas(fecha: date, user: RoutineUser, db: DbSession) -> EstudioHorasOut:
     row = svc.get_estudio_horas(db, user, fecha)

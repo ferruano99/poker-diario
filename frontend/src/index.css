@@ -214,9 +214,10 @@ input {
   line-height: 1;
 }
 
+/* Sin text-transform: capitalize — capitalizaría también "de" ("15 De
+   Julio"). fmtDay() ya devuelve el texto con la mayúscula correcta. */
 .dlabel {
   font-weight: 700;
-  text-transform: capitalize;
 }
 
 .today-btn {
@@ -393,6 +394,568 @@ input {
   margin-bottom: 14px;
 }
 
+/* ── Toast ── */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1a1a2e;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+  z-index: 200;
+}
+
+.toast.show {
+  opacity: 1;
+}
+
+/* ── Mes (objetivos del mes) ── */
+.month-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 14px;
+}
+
+.month-nav button {
+  background: #f3f4f6;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 14px;
+  cursor: pointer;
+  color: #374151;
+  font-weight: 700;
+}
+
+.month-nav button:hover {
+  background: #e5e7eb;
+}
+
+/* Sin text-transform: capitalize — capitalizaría también "de" ("Julio De
+   2026"). La primera letra ya la pone capitalize() en JS, como el legacy. */
+.month-nav .mlabel {
+  font-size: 13px;
+  font-weight: 700;
+  flex: 1;
+  text-align: center;
+}
+
+.month-nums {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+@media (min-width: 900px) {
+  .month-nums {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.num-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.num-field label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.num-field input {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  background: #fafafa;
+  text-align: center;
+}
+
+.num-field input:focus {
+  outline: none;
+  border-color: var(--primary);
+  background: var(--surface);
+}
+
+.def-box.obj {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1e40af;
+}
+
+/* Acumulado del mes (PT4 + estudio) */
+.month-acc {
+  background: #eff0ff;
+  border: 1px solid #c7d2fe;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+
+.month-acc-title {
+  font-size: 10px;
+  font-weight: 700;
+  color: #4338ca;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 10px;
+}
+
+.month-acc-row {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.month-acc-cell {
+  text-align: center;
+  min-width: 58px;
+}
+
+.month-acc-num {
+  font-size: 22px;
+  font-weight: 800;
+  color: #4338ca;
+  line-height: 1;
+}
+
+.month-acc-unit {
+  font-size: 11px;
+}
+
+.month-acc-label {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.month-acc-pct {
+  font-size: 11px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.month-acc-sep {
+  width: 1px;
+  background: #c7d2fe;
+  align-self: stretch;
+  min-height: 40px;
+}
+
+/* Banner "el mes ha terminado, toca revisión" */
+.review-banner {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  border: 1px solid #fcd34d;
+  border-radius: 10px;
+  padding: 13px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.review-banner .ri {
+  font-size: 22px;
+}
+
+.review-banner h3 {
+  font-size: 13px;
+  font-weight: 700;
+  color: #78350f;
+}
+
+.review-banner p {
+  font-size: 11px;
+  color: #92400e;
+  margin-top: 2px;
+}
+
+/* Alerta de fin de mes (Dashboard) */
+.month-alert {
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.month-alert .ma-icon {
+  font-size: 26px;
+  flex-shrink: 0;
+}
+
+.month-alert .ma-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.month-alert .ma-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.month-alert .ma-sub {
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.month-alert .ma-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.month-alert.ok {
+  background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+  border: 1.5px solid #6ee7b7;
+}
+
+.month-alert.ok .ma-title {
+  color: #065f46;
+}
+
+.month-alert.ok .ma-sub {
+  color: #047857;
+}
+
+.month-alert.info {
+  background: linear-gradient(135deg, #eff6ff, #dbeafe);
+  border: 1.5px solid #93c5fd;
+}
+
+.month-alert.info .ma-title {
+  color: #1e40af;
+}
+
+.month-alert.info .ma-sub {
+  color: #1d4ed8;
+}
+
+/* ── Modal ── */
+.modal-ov {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal {
+  background: var(--surface);
+  border-radius: 14px;
+  width: 500px;
+  max-width: 95vw;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.modal-head {
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-head h3 {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.modal-head p {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.modal-body {
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-body label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  display: block;
+  margin-bottom: 5px;
+}
+
+.modal-body textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.modal-body textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.modal-foot {
+  padding: 12px 22px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* ── Dirección ── */
+.def-box.dir {
+  background: #faf5ff;
+  border-color: #e9d5ff;
+  color: #6b21a8;
+}
+
+.dir-card {
+  border-radius: 12px;
+  border: 1px solid #e9d5ff;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.dir-card-head {
+  padding: 12px 16px;
+  background: #fdf4ff;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dir-card-head h3 {
+  font-size: 13px;
+  font-weight: 700;
+  flex: 1;
+}
+
+.dir-card-body {
+  padding: 14px 16px;
+  background: var(--surface);
+}
+
+.dir-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #fafbff;
+  margin-bottom: 8px;
+}
+
+.dir-item .di {
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.dir-item .dt {
+  flex: 1;
+}
+
+.dir-item .dt .dtitle {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dir-item .dt .dwhy {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 3px;
+  line-height: 1.5;
+}
+
+.dir-item .del {
+  color: #d1d5db;
+  font-size: 15px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.dir-item .del:hover {
+  color: var(--danger);
+}
+
+.dir-add {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.dir-add input,
+.dir-add textarea {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-family: inherit;
+  background: #fafafa;
+  resize: none;
+}
+
+.dir-add input:focus,
+.dir-add textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  background: var(--surface);
+}
+
+.dir-fecha-objetivo {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-family: inherit;
+  background: #fafafa;
+  flex: 1;
+}
+
+.dir-fecha-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 20px;
+  margin-top: 5px;
+}
+
+.dir-snapshot {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+
+.dir-snapshot .ds-date {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.dir-snapshot .ds-dir {
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+.dir-snapshot .ds-why {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.dir-snapshot .ds-rec {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-style: italic;
+}
+
+/* ── Mejoras (tarjeta "A mejorar" del Dashboard) ── */
+.mejora-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #fde68a;
+  background: #fffbeb;
+  margin-bottom: 7px;
+}
+
+.mejora-item .mi-icon {
+  font-size: 15px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.mejora-item .mi-text {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 500;
+  color: #78350f;
+  line-height: 1.5;
+}
+
+.mejora-item .mi-src {
+  font-size: 10px;
+  color: #b45309;
+  margin-top: 3px;
+  font-weight: 600;
+}
+
+.mejora-item .mi-archive {
+  font-size: 11px;
+  color: #92400e;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid #fcd34d;
+  background: white;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mejora-item .mi-archive:hover {
+  background: #fef3c7;
+}
+
+.mejora-item .mi-del {
+  color: #d1d5db;
+  font-size: 15px;
+  cursor: pointer;
+  flex-shrink: 0;
+  line-height: 1;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.mejora-item .mi-del:hover {
+  color: var(--danger);
+}
+
+.card-head-note {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
 /* ── Cooldown ── */
 .card + .card {
   margin-top: 14px;
@@ -550,10 +1113,12 @@ input {
   flex: 1;
 }
 
+/* Sin text-transform: capitalize — capitalizaría también "de" ("15 De
+   Julio"). fmtDay() ya devuelve el texto en el capitalizado correcto
+   (el legacy tampoco lo lleva en esta clase). */
 .hdd-label {
   font-size: 13px;
   font-weight: 700;
-  text-transform: capitalize;
 }
 
 .hdd-sub {
@@ -597,6 +1162,86 @@ input {
 .badge-purple {
   background: #eff0ff;
   color: #4338ca;
+}
+
+.badge-blue {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+/* ── Historial: pestañas ── */
+.hist-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+/* ── Historial: tarjetas de mes ── */
+.hist-mes-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+
+.hist-mes-head {
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+}
+
+.hist-mes-head:hover {
+  background: var(--bg);
+}
+
+/* Sin text-transform: capitalize — capitalizaría también "de" ("Julio De
+   2026"). La primera letra ya la pone capitalize() en JS. */
+.hm-title {
+  font-weight: 700;
+  flex: 1;
+}
+
+.hist-mes-body {
+  padding: 0 18px 16px;
+}
+
+.prog-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.prog-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  min-width: 72px;
+}
+
+.prog-bar-wrap {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.prog-bar {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.3s;
+}
+
+.prog-val {
+  font-size: 12px;
+  font-weight: 700;
+  min-width: 56px;
+  text-align: right;
 }
 
 .hist-day-chevron {
@@ -945,3 +1590,305 @@ input {
 .pt4-estudio-row .btn {
   margin-left: auto;
 }
+
+/* ── Config: toggle de modo oscuro ── */
+.dm-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dm-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dm-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.dm-toggle {
+  position: relative;
+  width: 48px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 13px;
+  border: none;
+  background: #e5e7eb;
+  transition: background 0.2s;
+  padding: 0;
+}
+
+.dm-toggle.on {
+  background: var(--primary);
+}
+
+.dm-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: white;
+  transition: transform 0.2s;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.dm-toggle.on .dm-thumb {
+  transform: translateX(22px);
+}
+
+/* ── Modo oscuro ──
+   Toggle: clase `dark` en <body>, aplicada por useDarkMode() desde
+   users.settings.dark_mode. Las variables base cubren la mayor parte del
+   chrome de la app (nav, tarjetas, inputs, botones ya usan var(--...)).
+   Lo que sigue son los sitios con color literal, portados del `body.dark`
+   del legacy. `color-scheme: dark` hace que los inputs nativos sin fondo
+   propio (textareas simples, <input type=date>) ya salgan oscuros solos. */
+body.dark {
+  --bg: #0f1117;
+  --surface: #1a1d2e;
+  --border: #2a2e4a;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  color-scheme: dark;
+}
+
+body.dark .card-head {
+  background: #1e2138;
+}
+
+body.dark .empty {
+  color: #4b5563;
+}
+
+/* Inputs con fondo propio (no heredan de color-scheme) */
+body.dark .num-field input,
+body.dark .month-nums input,
+body.dark .dir-add input,
+body.dark .dir-add textarea,
+body.dark .modal-body textarea,
+body.dark input[type='date'] {
+  background: #131626;
+  border-color: #2a2e4a;
+  color: #e2e8f0;
+}
+
+body.dark input::placeholder,
+body.dark textarea::placeholder {
+  color: #4b5563;
+}
+
+/* Streak banner */
+body.dark .streak-banner {
+  background: linear-gradient(135deg, #2a2000, #3a2e00);
+  border-color: #4a3a00;
+}
+
+body.dark .streak-banner .st {
+  color: #fbbf24;
+}
+
+/* Frase motivadora */
+body.dark .frase-banner {
+  background: linear-gradient(135deg, #1e1b4b, #052e16);
+  border-color: #3730a3;
+}
+
+body.dark .frase-banner .fb-text {
+  color: #d1d5db;
+}
+
+/* Badges */
+body.dark .badge-green {
+  background: #0d2a1a;
+  color: #4ade80;
+}
+
+body.dark .badge-yellow {
+  background: #2a2000;
+  color: #fbbf24;
+}
+
+body.dark .badge-red {
+  background: #2a0d0d;
+  color: #f87171;
+}
+
+body.dark .badge-blue {
+  background: #0d1f3d;
+  color: #93c5fd;
+}
+
+body.dark .badge-purple {
+  background: #1a1250;
+  color: #c4b5fd;
+}
+
+body.dark .hist-check-item.ok {
+  background: #0d2a1a;
+  border-color: #1a4a2a;
+  color: #4ade80;
+}
+
+body.dark .week-day.today {
+  background: #1e2250;
+}
+
+/* Mejoras */
+body.dark .mejora-item {
+  background: #2a2510;
+  border-color: #4a3a10;
+}
+
+body.dark .mejora-item .mi-text {
+  color: #fbbf24;
+}
+
+body.dark .mejora-item .mi-src {
+  color: #d97706;
+}
+
+body.dark .mejora-item .mi-archive {
+  background: #1a1d2e;
+  border-color: #4a3a10;
+  color: #fbbf24;
+}
+
+body.dark .mejora-item .mi-archive:hover {
+  background: #2a2510;
+}
+
+/* Info boxes */
+body.dark .def-box {
+  background: #171b30;
+  border-color: #2a2e4a;
+  color: #cbd5e1;
+}
+
+body.dark .def-box.obj {
+  background: #0f1f3d;
+  border-color: #1e3a6e;
+  color: #93c5fd;
+}
+
+body.dark .def-box.dir {
+  background: #1a0f2e;
+  border-color: #3d1a6e;
+  color: #c4b5fd;
+}
+
+/* Mes */
+body.dark .month-nav {
+  background: #1a1d2e;
+  border-color: #2a2e4a;
+}
+
+body.dark .month-nav button {
+  background: #252840;
+  color: #e2e8f0;
+}
+
+body.dark .month-nav button:hover {
+  background: #2d3150;
+}
+
+body.dark .month-acc {
+  background: #14163a;
+  border-color: #2d2f6e;
+}
+
+body.dark .month-acc-sep {
+  background: #2d2f6e;
+}
+
+body.dark .review-banner {
+  background: linear-gradient(135deg, #2a2000, #3a2e00);
+  border-color: #4a3a00;
+}
+
+body.dark .review-banner h3 {
+  color: #fbbf24;
+}
+
+body.dark .review-banner p {
+  color: #d97706;
+}
+
+body.dark .month-alert.ok {
+  background: linear-gradient(135deg, #0d2a1a, #0f3d24);
+  border-color: #1a5a35;
+}
+
+body.dark .month-alert.ok .ma-title {
+  color: #4ade80;
+}
+
+body.dark .month-alert.ok .ma-sub {
+  color: #86efac;
+}
+
+body.dark .month-alert.info {
+  background: linear-gradient(135deg, #0d1f3d, #0f2a52);
+  border-color: #1e3a6e;
+}
+
+body.dark .month-alert.info .ma-title {
+  color: #93c5fd;
+}
+
+body.dark .month-alert.info .ma-sub {
+  color: #bfdbfe;
+}
+
+/* Dirección */
+body.dark .dir-card {
+  border-color: #3a2a4a;
+}
+
+body.dark .dir-card-head {
+  background: #1e1530;
+}
+
+body.dark .dir-card-body {
+  background: #1a1d2e;
+}
+
+body.dark .dir-item {
+  background: #1e2138;
+  border-color: #2a2e4a;
+}
+
+body.dark .dir-item .dwhy {
+  color: #94a3b8;
+}
+
+body.dark .dir-snapshot {
+  border-color: #2d1f4a;
+  background: #1a1530;
+}
+
+body.dark .dir-snapshot .ds-rec {
+  color: #c4b5fd;
+}
+
+/* Historial: meses */
+body.dark .prog-bar-wrap {
+  background: #252840;
+}
+
+/* Modal */
+body.dark .modal-ov {
+  background: rgba(0, 0, 0, 0.75);
+}
+
+body.dark .modal-head,
+body.dark .modal-foot {
+  background: #1e2138;
+}
+
+/* Toast (ya es oscuro en claro; en dark queda igual de bien) */

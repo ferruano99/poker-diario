@@ -50,7 +50,8 @@ Derivado del `defaultDB()` de la app actual:
 - **session_habits**: id, session_id, tipo (`mental` | `estudio` | `cool_extra`), texto, done (bool), orden.
 - **cooldowns** (1:1 con session): session_id, rating (1-10), energy (1-10), bien (text), error (text), manana (text). Las "notas extra" del cooldown son `session_habits` con tipo `cool_extra`. Al guardar, el `error` genera/actualiza una fila en `mejoras` (from_cooldown, dedup por source_key).
 - **month_goals**: id, user_id, mes (`YYYY-MM`), datos JSONB (volumen, estudio, topics, rutina, revisión mensual — misma forma que el objeto `mes` actual).
-- **direction_items**: id, user_id, texto, orden, done; más un campo `porque` (text) a nivel de usuario (tabla `user_direction` o columna en users.settings).
+- **direction_items**: id, user_id, texto, porque (text, el de *esta* dirección), fecha_objetivo (date, nullable), fecha (date, alta), orden. **Sin `done`**: la dirección marca hacia dónde vas y no se completa con un tick — así lo dice la propia vista del legacy, y `db.dirs.items[]` no guarda ese campo. El `porque` global del usuario (`db.dirs.porqué`) vive en `users.settings["dir_porque"]`.
+- **direction_snapshots**: id, user_id, fecha (date), items JSONB (copia congelada: texto + porque de cada dirección), porque (text, el global de ese momento). El legacy empuja una foto en cada guardado de la vista Dirección (`db.dirs.snapshots[]`) y la pestaña Dirección del Historial las lista. `items` es una copia, no una FK: el snapshot sobrevive al borrado de las direcciones que retrata.
 - **mejoras**: id, user_id, texto, fecha, archived (bool), from_cooldown (bool), source_key (nullable).
 - **streaks**: guardado en users.settings (streak, last_streak) o tabla propia si crece.
 - **notes** (módulo Apuntes): id, user_id, titulo, contenido_md (markdown), created_at, updated_at, source (`manual` | `docx_import` | `trello_import`), external_ref (nullable; id de tarjeta de Trello para idempotencia)
@@ -66,9 +67,12 @@ Derivado del `defaultDB()` de la app actual:
 - **Auth:** POST /auth/register, POST /auth/login, POST /auth/refresh
 - **Templates:** GET/PUT /templates
 - **Sesiones:** GET /days/{fecha}/sessions, POST /days/{fecha}/sessions, PATCH /sessions/{id}, DELETE /sessions/{id}; POST /sessions/{id}/habits, PATCH /sessions/{id}/habits/{hid}, DELETE /sessions/{id}/habits/{hid}; PUT /sessions/{id}/cooldown
-- **Mes:** GET/PUT /months/{YYYY-MM}
-- **Dirección:** GET/PUT /direction
-- **Mejoras:** GET /mejoras, POST /mejoras, PATCH /mejoras/{id} (archivar), DELETE
+- **Mes:** GET/PUT /months/{YYYY-MM} (GET de un mes inexistente devuelve uno vacío, no 404 — como `getMonthData()` del legacy, que lo crea al vuelo al navegar); GET /months?saved_only= (listado para el Historial)
+- **Dirección:** GET /direction (items + porqué global); POST /direction/items, DELETE /direction/items/{id} — como `addDir()`/`delDir()` del legacy, cada ítem se persiste al momento, no hay un "guardar" para la lista; PUT /direction/save (guarda el porqué global y registra un snapshot — el `saveDirs()` del legacy); GET /direction/snapshots (alimenta la pestaña Dirección del Historial)
+- **Mejoras:** GET /mejoras?archived=, POST /mejoras, PATCH /mejoras/{id} (archivar), DELETE
+- **Ajustes:** GET/PUT /me/settings — `users.settings` (modo oscuro, `dir_porque`, alertas de mes descartadas). El PUT es un **merge por claves**: la columna la comparten claves que escribe el servidor (`streak`, `last_streak`), que no son escribibles desde la API. Sin `require_feature`: los ajustes de cuenta los tiene cualquier plan.
+- **Backup:** GET /me/export — todos los datos del usuario (plantilla, sesiones, meses, dirección + snapshots, mejoras, frases, PT4, horas de estudio, ajustes). Es el `exportData()` del legacy, pero con la forma del esquema nuevo, no la de `defaultDB()` — no es el formato que acepta `POST /import/legacy` (§11), es una copia de seguridad para el propio usuario. Sin `require_feature`.
+- **Horas de estudio:** GET /estudio-horas?from=&to= (rango; la vista Mes lo acumula), GET/PUT /days/{fecha}/estudio-horas
 - **Historial:** GET /history?from=&to= (agregado para la vista historial)
 - **Frases motivacionales:** GET /motivational-phrases, POST /motivational-phrases, DELETE /motivational-phrases/{id}
 - **Apuntes:** CRUD /notes; GET /notes?tag=&q= (búsqueda simple por título/contenido)
@@ -129,3 +133,4 @@ Además de los campos de `defaultDB()`, el import también debe mapear estos cam
 - `descanso` (`{dayKey: true}`) → `rest_days` (una fila por día marcado).
 - `pt4` (`{fecha: {horas, manos}}`) → `pt4` (una fila por día).
 - `estudio_horas` (`{fecha: horas}`) → `estudio_horas` (una fila por día).
+- `dirs.snapshots` (array de `{fecha, items, porqué}`) → `direction_snapshots` (una fila por snapshot). No está en `defaultDB()`: lo crea `saveDirs()` en el primer guardado de la vista Dirección.

@@ -7,8 +7,11 @@ import { DayNavProvider } from './hooks/DayNavContext'
 import AdminPage from './pages/AdminPage'
 import CooldownPage from './pages/CooldownPage'
 import DashboardPage from './pages/DashboardPage'
+import ConfigPage from './pages/ConfigPage'
 import HistorialPage from './pages/HistorialPage'
+import DireccionPage from './pages/DireccionPage'
 import LoginPage from './pages/LoginPage'
+import MesPage from './pages/MesPage'
 import WarmupPage from './pages/WarmupPage'
 
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -58,6 +61,26 @@ function AppRoutes() {
         }
       />
       <Route
+        path="/mes"
+        element={
+          <RequireAuth>
+            <Layout>
+              <MesPage />
+            </Layout>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/direccion"
+        element={
+          <RequireAuth>
+            <Layout>
+              <DireccionPage />
+            </Layout>
+          </RequireAuth>
+        }
+      />
+      <Route
         path="/historial"
         element={
           <RequireAuth>
@@ -83,6 +106,16 @@ function AppRoutes() {
           <RequireAuth>
             <Layout>
               <CooldownPage />
+            </Layout>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/config"
+        element={
+          <RequireAuth>
+            <Layout>
+              <ConfigPage />
             </Layout>
           </RequireAuth>
         }

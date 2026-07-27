@@ -82,6 +82,18 @@ def delete_pt4_day(db: Session, day: Pt4Day) -> None:
 
 
 # ── Horas de estudio ──
+def list_estudio_horas(
+    db: Session, user: User, *, date_from: date | None, date_to: date | None
+) -> list[EstudioHoras]:
+    """Horas de estudio en un rango — la vista Mes las acumula por mes."""
+    stmt = select(EstudioHoras).where(EstudioHoras.user_id == user.id)
+    if date_from is not None:
+        stmt = stmt.where(EstudioHoras.fecha >= date_from)
+    if date_to is not None:
+        stmt = stmt.where(EstudioHoras.fecha <= date_to)
+    return list(db.scalars(stmt.order_by(EstudioHoras.fecha)).all())
+
+
 def get_estudio_horas(db: Session, user: User, fecha: date) -> EstudioHoras | None:
     return db.scalar(
         select(EstudioHoras).where(
