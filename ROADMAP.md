@@ -82,7 +82,12 @@ Verificación: pytest del agregado + comparación visual con el legacy.
 ```
 
 ## Slice 6 — Objetivos del mes + Dirección + Mejoras + Config
-- [ ] Completado
+- [x] Completado
+
+> Al cerrar este slice se auditó el app contra `legacy/index.html` vista por vista.
+> Los huecos y divergencias que quedan están inventariados en **`PARIDAD-LEGACY.md`**
+> y recogidos abajo como slices 11–13. Léelo antes de la slice 7: hay una dependencia dura
+> (los modelos `weekly_blocks`/`rest_days` que el import necesita).
 
 ```
 Lee @spec.md (§4: month_goals, direction_items, mejoras) y las vistas
@@ -94,13 +99,21 @@ Verificación: pytest + flujo manual.
 ## Slice 7 — Import legacy (mis datos reales)
 - [ ] Completado
 
+> **Dependencia (ver `PARIDAD-LEGACY.md` §0):** el `mis-datos.json` real incluye `cal` y
+> `descanso`, que mapean a `weekly_blocks` y `rest_days` — tablas que **aún no existen**.
+> Créalas (spec §4) antes o dentro de este slice, o el import de esos campos no tiene destino.
+> La UI de la agenda semanal puede esperar (slice 12); las tablas no.
+
 ```
-Lee @spec.md (§11) y las funciones defaultDB/migrateDB de
-@legacy/index.html. Implementa POST /import/legacy que acepta el JSON
-del localStorage y lo mapea al esquema nuevo, idempotente.
+Lee @spec.md (§11), @PARIDAD-LEGACY.md (§0) y las funciones
+defaultDB/migrateDB de @legacy/index.html. Crea primero los modelos
+weekly_blocks y rest_days (spec §4) si no existen. Implementa
+POST /import/legacy que acepta el JSON del localStorage y lo mapea al
+esquema nuevo, idempotente, incluyendo cal→weekly_blocks y
+descanso→rest_days.
 Verificación: test con un fixture JSON real en tests/fixtures/ —
-importar dos veces no duplica; los totales (días, sesiones, mejoras)
-coinciden con el fixture.
+importar dos veces no duplica; los totales (días, sesiones, mejoras,
+bloques de agenda, días de descanso) coinciden con el fixture.
 ```
 
 ## Slice 8 — Apuntes: CRUD + Word (ida y vuelta)
@@ -136,5 +149,53 @@ consistente, validación de inputs, logging estructurado, queries N+1,
 y cualquier endpoint sin su require_feature/require_admin.
 No añadas features. Dame primero la lista de hallazgos ordenada por
 severidad; arregla tras mi OK.
+```
+
+---
+
+# Paridad con el legacy (post-slice 6)
+
+Slices que cierran los huecos detectados al auditar el app contra `legacy/index.html`.
+El detalle completo (qué hace el legacy, qué hay ahora, referencias `legacy:NNNN`) está en
+**`PARIDAD-LEGACY.md`** — léelo antes de empezar cualquiera de estos. Los modelos de la
+agenda (11) son además dependencia de la slice 7.
+
+## Slice 11 — Agenda semanal + día de descanso (UI)
+- [ ] Completado
+
+```
+Lee @PARIDAD-LEGACY.md (§1.1) y la agenda semanal de @legacy/index.html
+(renderCalInDash, toggleCalBlock, toggleDescanso). Los modelos
+weekly_blocks y rest_days deberían existir ya (creados en la slice 7);
+si no, créalos primero (spec §4). Implementa endpoints CRUD de bloques
+y toggle de descanso, y la tarjeta de agenda semanal en el Dashboard
+(rejilla de 7 días, navegación por semanas, spots por día, toggle
+Descanso que oculta los bloques).
+Verificación: pytest (aislamiento A/B) + flujo manual contra el legacy.
+```
+
+## Slice 12 — Paridad de UX del Dashboard y Warmup
+- [ ] Completado
+
+```
+Lee @PARIDAD-LEGACY.md (§2.1, §2.2, §3.1). Implementa: (a) toast
+compartido useToast() montado en Layout, para dar feedback en todas las
+vistas como el legacy; (b) banner de racha también en Warmup (§2.2);
+(c) decide con el usuario si el Dashboard recupera la navegación por día
+del legacy (§2.1) o si se documenta como divergencia deliberada en
+spec.md. No inventes features nuevas: paridad, no ampliación.
+```
+
+## Slice 13 — Config completo (import + reset) y plantilla
+- [ ] Completado
+
+```
+Lee @PARIDAD-LEGACY.md (§1.2, §2.3). Implementa en Config el import de
+backup y el reset ("zona de peligro") del legacy, teniendo en cuenta la
+asimetría de formatos con /me/export vs /import/legacy (§1.2) — decide
+con el usuario qué formato acepta el import de Config. Decide también si
+se expone un editor de la plantilla de hábitos (§2.3) o se documenta como
+feature preparada y no expuesta. Endpoint destructivo (reset) con doble
+confirmación en la UI y su propio require_feature si aplica.
 ```
 
