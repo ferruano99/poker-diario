@@ -6,6 +6,7 @@ from app.api.v1 import (
     dashboard,
     direction,
     health,
+    import_legacy,
     me,
     mejoras,
     months,
@@ -24,3 +25,4 @@ api_router.include_router(mejoras.router)
 api_router.include_router(months.router)
 api_router.include_router(me.router)
 api_router.include_router(direction.router)
+api_router.include_router(import_legacy.router)

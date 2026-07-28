@@ -97,7 +97,7 @@ Verificación: pytest + flujo manual.
 ```
 
 ## Slice 7 — Import legacy (mis datos reales)
-- [ ] Completado
+- [x] Completado
 
 > **Dependencia (ver `PARIDAD-LEGACY.md` §0):** el `mis-datos.json` real incluye `cal` y
 > `descanso`, que mapean a `weekly_blocks` y `rest_days` — tablas que **aún no existen**.
