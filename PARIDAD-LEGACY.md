@@ -36,7 +36,9 @@ La UI de la agenda semanal puede ir después, pero las tablas no.
   y se borran (`delCalBlock`, `legacy:2478`). Cada día tiene además un toggle **"Descanso"**
   (`toggleDescanso`, `legacy:2482`) que, activo, oculta los bloques y marca el día como
   descanso. Navegación por semanas (`calWeekOffset`), la semana = lunes de la fecha.
-- **Ahora:** no existe nada. Ni modelos, ni endpoints, ni UI.
+- **Ahora:** los **modelos `weekly_blocks` y `rest_days` ya existen** (creados en la
+  slice 7, con su migración; el import legacy los rellena). Siguen faltando los
+  **endpoints CRUD y la UI** de la agenda semanal (slice 11).
 - **Modelo (ya especificado en `spec.md` §4, sin construir):**
   - `weekly_blocks`: id, user_id, fecha (date), texto, done (bool). La agrupación por
     semana es solo de UI (semana = lunes de `fecha`); no se guarda clave de semana.

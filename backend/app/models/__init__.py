@@ -1,5 +1,5 @@
 from app.models.base import Base
-from app.models.dashboard import EstudioHoras, Pt4Day
+from app.models.dashboard import EstudioHoras, Pt4Day, RestDay, WeeklyBlock
 from app.models.direction import DirectionItem, DirectionSnapshot
 from app.models.mejora import Mejora
 from app.models.month import MonthGoal
@@ -34,4 +34,6 @@ __all__ = [
     "MotivationalPhrase",
     "Pt4Day",
     "EstudioHoras",
+    "WeeklyBlock",
+    "RestDay",
 ]
