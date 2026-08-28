@@ -5,6 +5,7 @@ import { useAuth } from './auth/AuthContext'
 import Layout from './components/Layout'
 import { DayNavProvider } from './hooks/DayNavContext'
 import AdminPage from './pages/AdminPage'
+import ApuntesPage from './pages/ApuntesPage'
 import CooldownPage from './pages/CooldownPage'
 import DashboardPage from './pages/DashboardPage'
 import ConfigPage from './pages/ConfigPage'
@@ -106,6 +107,16 @@ function AppRoutes() {
           <RequireAuth>
             <Layout>
               <CooldownPage />
+            </Layout>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/apuntes"
+        element={
+          <RequireAuth>
+            <Layout>
+              <ApuntesPage />
             </Layout>
           </RequireAuth>
         }

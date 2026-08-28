@@ -11,6 +11,7 @@ from app.api.v1 import (
     mejoras,
     months,
     motivational,
+    notes,
     routine,
 )
 
@@ -26,3 +27,4 @@ api_router.include_router(months.router)
 api_router.include_router(me.router)
 api_router.include_router(direction.router)
 api_router.include_router(import_legacy.router)
+api_router.include_router(notes.router)

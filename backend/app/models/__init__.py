@@ -4,6 +4,7 @@ from app.models.direction import DirectionItem, DirectionSnapshot
 from app.models.mejora import Mejora
 from app.models.month import MonthGoal
 from app.models.motivational import MotivationalPhrase
+from app.models.note import Note, NoteSource, NoteTag
 from app.models.routine import (
     Cooldown,
     HabitTemplate,
@@ -29,6 +30,9 @@ __all__ = [
     "Cooldown",
     "Mejora",
     "MonthGoal",
+    "Note",
+    "NoteSource",
+    "NoteTag",
     "DirectionItem",
     "DirectionSnapshot",
     "MotivationalPhrase",

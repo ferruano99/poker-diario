@@ -10,7 +10,6 @@ interface NavLink {
   adminOnly?: boolean
 }
 
-// Añadir aquí las vistas de siguientes slices (Apuntes…).
 const LINKS: NavLink[] = [
   { to: '/', label: '📊 Dashboard' },
   { to: '/warmup', label: '🔥 Warmup' },
@@ -18,6 +17,7 @@ const LINKS: NavLink[] = [
   { to: '/mes', label: '🎯 Mes' },
   { to: '/direccion', label: '🧭 Dirección' },
   { to: '/historial', label: '📋 Historial' },
+  { to: '/apuntes', label: '📝 Apuntes' },
   { to: '/config', label: '⚙️ Config' },
   { to: '/admin', label: '🛠 Admin', adminOnly: true },
 ]

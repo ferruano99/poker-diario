@@ -144,6 +144,37 @@ export interface Mejora {
   from_cooldown: boolean
 }
 
+// ── Apuntes ──
+export type NoteSource = 'manual' | 'docx_import' | 'trello_import'
+
+export interface Note {
+  id: number
+  titulo: string
+  contenido_md: string
+  created_at: string
+  updated_at: string
+  source: NoteSource
+  external_ref: string | null
+  tags: string[]
+}
+
+export interface NoteInput {
+  titulo: string
+  contenido_md: string
+  tags: string[]
+}
+
+export interface ImportPreviewNote {
+  titulo: string
+  contenido_md: string
+  tags: string[]
+}
+
+export interface ImportPreviewOut {
+  notes: ImportPreviewNote[]
+  warnings: string[]
+}
+
 // ── Dashboard: PT4 y horas de estudio ──
 export interface Pt4Day {
   fecha: string
@@ -185,34 +216,59 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const headers = new Headers(options.headers)
-  headers.set('Content-Type', 'application/json')
+async function throwFromResponse(resp: Response): Promise<never> {
+  let detail = resp.statusText
+  try {
+    const body: unknown = await resp.json()
+    if (
+      body &&
+      typeof body === 'object' &&
+      'detail' in body &&
+      typeof body.detail === 'string'
+    ) {
+      detail = body.detail
+    }
+  } catch {
+    // respuesta sin cuerpo JSON; nos quedamos con statusText
+  }
+  throw new ApiError(resp.status, detail)
+}
+
+function authHeaders(base?: HeadersInit): Headers {
+  const headers = new Headers(base)
   const token = tokenStore.access
   if (token) headers.set('Authorization', `Bearer ${token}`)
+  return headers
+}
+
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const headers = authHeaders(options.headers)
+  headers.set('Content-Type', 'application/json')
 
   const resp = await fetch(`${BASE_URL}${path}`, { ...options, headers })
 
-  if (!resp.ok) {
-    let detail = resp.statusText
-    try {
-      const body: unknown = await resp.json()
-      if (
-        body &&
-        typeof body === 'object' &&
-        'detail' in body &&
-        typeof body.detail === 'string'
-      ) {
-        detail = body.detail
-      }
-    } catch {
-      // respuesta sin cuerpo JSON; nos quedamos con statusText
-    }
-    throw new ApiError(resp.status, detail)
-  }
+  if (!resp.ok) await throwFromResponse(resp)
 
   if (resp.status === 204) return undefined as T
   return (await resp.json()) as T
+}
+
+// Multipart (subida de archivos): sin Content-Type manual (lo pone el navegador).
+async function upload<T>(path: string, form: FormData): Promise<T> {
+  const resp = await fetch(`${BASE_URL}${path}`, {
+    method: 'POST',
+    headers: authHeaders(),
+    body: form,
+  })
+  if (!resp.ok) await throwFromResponse(resp)
+  return (await resp.json()) as T
+}
+
+// Descarga binaria (export a .docx): devuelve el blob con el token adjunto.
+async function download(path: string): Promise<Blob> {
+  const resp = await fetch(`${BASE_URL}${path}`, { headers: authHeaders() })
+  if (!resp.ok) await throwFromResponse(resp)
+  return resp.blob()
 }
 
 export const api = {
@@ -391,4 +447,56 @@ export const api = {
       body: JSON.stringify({ horas }),
     })
   },
+  listNotes(params: { tag?: string; q?: string } = {}): Promise<Note[]> {
+    const qs = new URLSearchParams()
+    if (params.tag) qs.set('tag', params.tag)
+    if (params.q) qs.set('q', params.q)
+    const suffix = qs.toString()
+    return request<Note[]>(`/notes${suffix ? `?${suffix}` : ''}`)
+  },
+  getNote(id: number): Promise<Note> {
+    return request<Note>(`/notes/${id}`)
+  },
+  createNote(body: NoteInput): Promise<Note> {
+    return request<Note>('/notes', { method: 'POST', body: JSON.stringify(body) })
+  },
+  updateNote(id: number, patch: Partial<NoteInput>): Promise<Note> {
+    return request<Note>(`/notes/${id}`, { method: 'PATCH', body: JSON.stringify(patch) })
+  },
+  deleteNote(id: number): Promise<void> {
+    return request<void>(`/notes/${id}`, { method: 'DELETE' })
+  },
+  importDocxPreview(file: File): Promise<ImportPreviewOut> {
+    const form = new FormData()
+    form.append('file', file)
+    return upload<ImportPreviewOut>('/notes/import/docx', form)
+  },
+  importDocxConfirm(notes: ImportPreviewNote[]): Promise<Note[]> {
+    return request<Note[]>('/notes/import/docx/confirm', {
+      method: 'POST',
+      body: JSON.stringify({ notes }),
+    })
+  },
+  exportNoteDocx(id: number): Promise<Blob> {
+    return download(`/notes/${id}/export/docx`)
+  },
+  exportNotesDocx(opts: { tag?: string; ids?: number[] } = {}): Promise<Blob> {
+    const qs = new URLSearchParams()
+    if (opts.tag) qs.set('tag', opts.tag)
+    if (opts.ids && opts.ids.length) qs.set('ids', opts.ids.join(','))
+    const suffix = qs.toString()
+    return download(`/notes/export/docx${suffix ? `?${suffix}` : ''}`)
+  },
+}
+
+// Fuerza la descarga de un blob en el navegador con el nombre dado.
+export function saveBlob(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  URL.revokeObjectURL(url)
 }
