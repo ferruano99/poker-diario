@@ -117,7 +117,7 @@ bloques de agenda, días de descanso) coinciden con el fixture.
 ```
 
 ## Slice 8 — Apuntes: CRUD + Word (ida y vuelta)
-- [ ] Completado
+- [x] Completado
 
 ```
 Lee @spec.md (§4: notes y note_tags, §5, §7) y @CLAUDE.md.

@@ -8,10 +8,15 @@ provisional (Stripe/admin lo mutarán) y debe ser trivial de cambiar aquí.
 from app.models.user import Plan
 
 PLAN_FEATURES: dict[Plan, set[str]] = {
-    Plan.free: {"rutina", "apuntes_basico"},  # límite: 20 apuntes
+    Plan.free: {"rutina", "apuntes_basico"},  # límite: FREE_NOTES_CAP apuntes
     Plan.basic: {"rutina", "apuntes", "export_file"},
     Plan.full: {"rutina", "apuntes", "export_file", "export_trello", "import_docx"},
 }
+
+# Tope de apuntes para planes sin la feature "apuntes" (hoy solo `free`, que
+# tiene "apuntes_basico"). Se comprueba en el servicio vía `has_feature`, nunca
+# ramificando por `plan`.
+FREE_NOTES_CAP = 20
 
 
 def features_for_plan(plan: Plan) -> set[str]:

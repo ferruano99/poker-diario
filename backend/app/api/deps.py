@@ -58,6 +58,25 @@ def require_feature(feature: str) -> Callable[[User], User]:
     return dependency
 
 
+def require_any_feature(*features: str) -> Callable[[User], User]:
+    """Dependency factory: 403 salvo que el plan incluya ALGUNA de `features`.
+
+    Necesario cuando una capacidad la reparten features disjuntas entre planes
+    (p. ej. apuntes: `apuntes_basico` en free y `apuntes` en basic/full).
+    """
+
+    def dependency(user: CurrentUser) -> User:
+        if not any(has_feature(user.plan, f) for f in features):
+            joined = "', '".join(features)
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Tu plan no incluye ninguna de las funcionalidades '{joined}'",
+            )
+        return user
+
+    return dependency
+
+
 def require_admin(user: CurrentUser) -> User:
     if user.role is not Role.admin:
         raise HTTPException(
